@@ -8,7 +8,7 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name}, first drop 6 February`,
+    default: `${SITE.name}, everyday clothing for women and men`,
     template: `%s, ${SITE.name}`,
   },
   description: SITE.description,
