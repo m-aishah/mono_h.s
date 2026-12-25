@@ -1,9 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { SOUNDS } from "@/lib/site";
 import type { SoundState } from "./engine/ambient-sound";
 import { Experience, type Zone } from "./engine/experience";
+import { STOPS } from "./engine/pacing";
 import { PHONE_MAX_WIDTH } from "./engine/timeline";
 import { Closing } from "./sections/closing";
 import { Feelings } from "./sections/feelings";
@@ -76,7 +83,18 @@ function Stage({ phone, live, renderedAt, signup }: StageProps) {
       aria-label="MONO by H.S"
       className={styles.scroller}
     >
-      <div className={styles.track}>
+      <div
+        className={styles.track}
+        style={{ "--steps": STOPS.length - 1 } as CSSProperties}
+      >
+        {phone &&
+          STOPS.map((stop, index) => (
+            <span
+              key={stop}
+              className={styles.stop}
+              style={{ "--index": index } as CSSProperties}
+            />
+          ))}
         <div className={styles.stage}>
           <canvas data-cloth aria-hidden="true" className={styles.cloth} />
           {phone ? <MeaningPhone /> : <MeaningWeb />}

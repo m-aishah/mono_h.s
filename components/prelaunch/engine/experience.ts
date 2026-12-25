@@ -8,7 +8,8 @@ import {
   labelLayout,
   labelLogoPosition,
 } from "./label-geometry";
-import { PHONE_ART_WIDTH, clamp01, progressFromScroll } from "./timeline";
+import { FreeScroll, GuidedScroll, type ScrollDriver } from "./scroll-driver";
+import { PHONE_ART_WIDTH } from "./timeline";
 import { phoneZipShift } from "./zip-geometry";
 
 export type Zone = "hero" | "story" | "footer";
@@ -22,7 +23,7 @@ type Options = {
   onArtHeight: (height: number) => void;
 };
 
-const FILM = { start: 7.1, length: 3.9, seconds: 21.15 };
+const CLOSING_SHOT_AT = 18;
 const ZIP_STARTS_AT = 0.1;
 const LABEL_INTERVAL = 30;
 
@@ -49,6 +50,7 @@ export class Experience {
     logo: Element | null;
     shades: Element[];
   };
+  private readonly scroll: ScrollDriver;
   private readonly resizeObserver: ResizeObserver;
   private readonly reducedMotion = matchMedia(
     "(prefers-reduced-motion: reduce)",
@@ -60,6 +62,7 @@ export class Experience {
   private progress = 0;
   private applied = -1;
   private clock = 0;
+  private filmTime = -1;
   private stir = 0;
   private opening = 0;
   private zone: Zone = "hero";
@@ -99,6 +102,9 @@ export class Experience {
       if (tags) this.tags = new HangingTags(tags);
     }
 
+    this.scroll = options.phone
+      ? new GuidedScroll(scroller, this.reducedMotion)
+      : new FreeScroll(scroller, this.reducedMotion);
     this.sound = new AmbientSound(
       options.sounds,
       () => this.progress >= ZIP_STARTS_AT && this.progress < 1,
@@ -115,16 +121,16 @@ export class Experience {
   }
 
   returnToStart() {
-    this.scroller.scrollTop = 0;
+    this.scroll.goToStart();
     this.progress = Math.min(this.progress, 1.3);
   }
 
   keepHeroInView() {
-    if (this.progress > 0.7) this.scroller.scrollTop = 0;
+    if (this.progress > 0.7) this.scroll.goToStart();
   }
 
   keepFooterInView() {
-    this.scroller.scrollTop = this.scroller.scrollHeight;
+    this.scroll.goToEnd();
   }
 
   fit() {
@@ -163,6 +169,7 @@ export class Experience {
   dispose() {
     cancelAnimationFrame(this.frameId);
     this.resizeObserver.disconnect();
+    this.scroll.dispose();
     this.sound.dispose();
   }
 
@@ -170,10 +177,11 @@ export class Experience {
     const elapsed = Math.min(0.1, Math.max(0, (now - this.lastFrame) / 1000));
     this.lastFrame = now;
     const previous = this.progress;
-    this.advance(elapsed);
+    this.progress = this.scroll.advance(previous, elapsed);
     const { progress } = this;
 
     if (progress !== this.applied) this.applyProgress();
+    this.playFilm(elapsed);
     this.breathe(elapsed, previous);
     if (previous < ZIP_STARTS_AT && progress >= ZIP_STARTS_AT) {
       this.sound.playZip();
@@ -183,29 +191,17 @@ export class Experience {
     this.frameId = requestAnimationFrame(this.frame);
   };
 
-  private advance(elapsed: number) {
-    const { scroller, options } = this;
-    const distance = scroller.scrollHeight - scroller.clientHeight;
-    const target =
-      distance > 0
-        ? progressFromScroll(scroller.scrollTop / distance, options.phone)
-        : 0;
-    const gap = target - this.progress;
-    this.progress =
-      this.reducedMotion || Math.abs(gap) < 0.0008
-        ? target
-        : this.progress + gap * (1 - Math.exp(-elapsed * 9));
+  private playFilm(elapsed: number) {
+    const time = this.scroll.filmTime(this.progress, elapsed);
+    if (time === this.filmTime) return;
+    this.filmTime = time;
+    this.scroller.style.setProperty("--film", `-${(time + 0.02).toFixed(3)}s`);
   }
 
   private applyProgress() {
     const { scroller, progress, options } = this;
     this.applied = progress;
     scroller.style.setProperty("--p", progress.toFixed(4));
-    const film = clamp01((progress - FILM.start) / FILM.length);
-    scroller.style.setProperty(
-      "--film",
-      `-${(film * FILM.seconds + 0.02).toFixed(3)}s`,
-    );
 
     const opening = Math.round(Math.min(1.4, progress) * 200) / 200;
     if (opening !== this.opening) {
@@ -242,7 +238,8 @@ export class Experience {
     const size = { width: scroller.clientWidth, height: scroller.clientHeight };
     this.scenes.forEach((scene) => scene.update(progress, clock, size));
     this.flight?.update(progress, this.logoOrigin(), size);
-    const swatch = progress > 10.4 && progress < 11.6 ? this.swatch : null;
+    const swatch =
+      progress < 11.6 && this.filmTime > CLOSING_SHOT_AT ? this.swatch : null;
     this.cloth?.draw(now, progress, clock, this.stir, swatch);
   }
 

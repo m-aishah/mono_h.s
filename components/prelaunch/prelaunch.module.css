@@ -26,6 +26,7 @@
 }
 
 .track {
+  position: relative;
   height: 903vh;
 }
 
@@ -60,7 +61,24 @@
     display: block;
   }
 
-  .track {
-    height: 766svh;
+  .phone .scroller {
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+  }
+
+  .phone .track {
+    --step: 60svh;
+
+    height: calc(100svh + var(--step) * var(--steps));
+  }
+
+  .stop {
+    position: absolute;
+    top: calc(var(--step) * var(--index));
+    left: 0;
+    width: 1px;
+    height: 1px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 }
