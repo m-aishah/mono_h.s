@@ -1,0 +1,135 @@
+.page {
+  --hanger: min(27vw, 42svh);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 100svh;
+  padding: clamp(16px, 2vw, 30px) var(--gutter) clamp(36px, 4vw, 64px);
+  overflow: hidden;
+  background: var(--ivory) url("/cloth/ivory.webp") center / cover;
+}
+
+.logo {
+  width: clamp(86px, 10vw, 146px);
+  color: inherit;
+}
+
+.rail {
+  position: absolute;
+  top: calc(clamp(86px, 10vw, 146px) * 0.36 + clamp(32px, 4vw, 60px));
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-around;
+  border-top: 3px solid var(--ink);
+}
+
+.hanger {
+  width: var(--hanger);
+  margin-top: calc(var(--hanger) * -0.092);
+  overflow: visible;
+}
+
+.swing {
+  transform-origin: 48px 10px;
+  animation: swing 5s ease-in-out infinite alternate;
+}
+
+.hanger:nth-child(2) .swing {
+  animation-duration: 6.5s;
+  animation-delay: -2s;
+}
+
+.hanger:nth-child(3) .swing {
+  animation-delay: -3.5s;
+}
+
+.tag {
+  transform-origin: 48px 78px;
+  animation: swing 4s ease-in-out -1s infinite alternate-reverse;
+}
+
+.tag text {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
+.copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(16px, 1.6vw, 24px);
+  max-width: 66vw;
+  margin-top: calc(var(--hanger) * 0.92);
+}
+
+.copy h1 {
+  margin: 0;
+  font-size: clamp(42px, 6.4vw, 100px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.copy p {
+  max-width: 460px;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.5;
+}
+
+.copy a {
+  margin-top: 8px;
+  text-decoration: none;
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-2.2deg);
+  }
+
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+
+@media (max-width: 759px) {
+  .page {
+    --hanger: min(62vw, 34svh);
+  }
+
+  .rail {
+    justify-content: center;
+  }
+
+  .hanger {
+    flex: none;
+  }
+
+  .hanger:nth-child(2) {
+    order: 1;
+  }
+
+  .copy {
+    max-width: none;
+    margin-top: calc(var(--hanger) * 1.55);
+  }
+
+  .copy a {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swing,
+  .tag {
+    animation: none;
+  }
+}
