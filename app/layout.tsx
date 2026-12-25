@@ -1,0 +1,36 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import "@fontsource/instrument-sans/latin-400.css";
+import "@fontsource/instrument-sans/latin-500.css";
+import "./globals.css";
+import { SITE } from "@/lib/site";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: `${SITE.name}, first drop 6 February`,
+    template: `%s, ${SITE.name}`,
+  },
+  description: SITE.description,
+  alternates: { canonical: "./" },
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    title: "Elevate your everyday look",
+    description: SITE.description,
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#F5F4F0",
+  viewportFit: "cover",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
