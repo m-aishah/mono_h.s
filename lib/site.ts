@@ -18,6 +18,6 @@ export const LAUNCH = {
 } as const;
 
 export const SOUNDS: { ambient: string | null; zip: string } = {
-  ambient: null,
+  ambient: "/sound/forest.m4a",
   zip: "/sound/zip.m4a",
 };
