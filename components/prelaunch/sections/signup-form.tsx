@@ -1,7 +1,6 @@
 "use client";
 
 import { type FormEvent, type ReactNode, useId, useState } from "react";
-import Link from "next/link";
 import { Dot } from "@/components/dot";
 import { Icon, type IconName } from "@/components/icons";
 import { LAUNCH, SITE } from "@/lib/site";
@@ -153,10 +152,13 @@ export function SignupForm({ signup, phone }: SignupFormProps) {
           <p className={styles.note}>
             <span>
               {phone
-                ? "You’ll hear first. Leave any time."
+                ? "Hear first. Leave any time."
                 : "You’ll hear before everyone else. Leave any time."}
-            </span>{" "}
-            <Link href="/privacy">Privacy</Link>
+            </span>
+            <span className={styles.delivery}>
+              <Icon name="globe" size={20} weight={5} stitched={false} />
+              Delivering worldwide
+            </span>
           </p>
         </>
       }

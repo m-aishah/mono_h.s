@@ -24,6 +24,13 @@ const ICONS = {
     lines: ["M48 10L85 29V68L48 87L11 68V29Z", "M11 29L48 48L85 29M48 48V87"],
     stitch: "M19 41L40 52V73L19 62.5Z",
   },
+  globe: {
+    lines: [
+      "M48 12A36 36 0 1 0 48 84A36 36 0 1 0 48 12Z",
+      "M48 12C27 31 27 65 48 84C69 65 69 31 48 12ZM12 48H84",
+    ],
+    stitch: "M22 30H74M22 66H74",
+  },
   message: { lines: ["M11 16H85V68H46L28 85V68H11Z"], stitch: undefined },
   pin: {
     lines: [

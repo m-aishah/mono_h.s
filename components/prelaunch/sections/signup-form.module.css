@@ -69,14 +69,23 @@
 }
 
 .note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
   color: var(--text-soft);
   font-size: 15px;
   line-height: 22px;
 }
 
-.note a {
-  color: inherit;
-  text-underline-offset: 4px;
+.note span {
+  white-space: nowrap;
+}
+
+.delivery {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .notice {
@@ -133,20 +142,16 @@
   }
 
   .note {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
+    font-size: 14px;
   }
 
-  .note span {
-    white-space: nowrap;
+  .delivery {
+    gap: 6px;
   }
 
-  .note a {
-    margin: -11px 0;
-    padding: 11px 0 11px 14px;
-    font-size: 13px;
+  .delivery svg {
+    width: 17px;
+    height: 17px;
   }
 
   .notice p {
@@ -157,6 +162,11 @@
 
 @media (max-width: 350px) {
   .note {
-    font-size: 14px;
+    gap: 6px;
+    font-size: 12.5px;
+  }
+
+  .delivery {
+    gap: 4px;
   }
 }
