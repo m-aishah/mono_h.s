@@ -3,7 +3,7 @@ export const SITE = {
   url: "https://monobyhs.com",
   description:
     "Comfortable, cool basics that become part of what you wear every day. For women and men. First drop, 6 February 2027.",
-  email: "info@monobyhs.com",
+  email: "hello@monobyhs.com",
   instagram: {
     handle: "mono_h.s",
     url: "https://www.instagram.com/mono_h.s/",
