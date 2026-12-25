@@ -1,57 +1,50 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const API_URL = "https://api.resend.com";
-const PLACE_PROPERTY = "place";
+const API_URL = "https://api.kit.com/v4";
+const PLACE_FIELD = { label: "Place", key: "place" };
+
+type SubscriberResponse = { subscriber: { id: number } };
 
 function apiKey() {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) throw new Error("RESEND_API_KEY is not set");
+  const key = process.env.KIT_API_KEY;
+  if (!key) throw new Error("KIT_API_KEY is not set");
   return key;
 }
 
-async function resend(method: "POST" | "PATCH", path: string, body: object) {
-  return fetch(`${API_URL}${path}`, {
+async function kit(method: "POST" | "PUT", path: string, body: object) {
+  const response = await fetch(`${API_URL}${path}`, {
     method,
     headers: {
-      Authorization: `Bearer ${apiKey()}`,
+      "X-Kit-Api-Key": apiKey(),
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(8000),
   });
+  if (!response.ok) {
+    throw new Error(
+      `Kit ${method} ${path} failed: ${response.status} ${await response.text()}`,
+    );
+  }
+  return response;
 }
-
-async function ensureOk(response: Response, action: string) {
-  if (response.ok) return;
-  throw new Error(
-    `Resend could not ${action}: ${response.status} ${await response.text()}`,
-  );
-}
-
-const contactPath = (email: string) => `/contacts/${encodeURIComponent(email)}`;
 
 export async function joinWaitlist(email: string) {
-  const existing = await resend("PATCH", contactPath(email), {
-    unsubscribed: false,
-  });
-  if (existing.ok) return;
-  if (existing.status !== 404) await ensureOk(existing, "update the contact");
-
-  const segment = process.env.RESEND_SEGMENT_ID;
-  const created = await resend("POST", "/contacts", {
-    email,
-    unsubscribed: false,
-    ...(segment && { segments: [{ id: segment }] }),
-  });
-  await ensureOk(created, "create the contact");
+  const response = await kit("POST", "/subscribers", { email_address: email });
+  const { subscriber } = (await response.json()) as SubscriberResponse;
+  return { id: subscriber.id, isNew: response.status === 201 };
 }
 
 export async function savePlace(email: string, place: string) {
-  const updated = await resend("PATCH", contactPath(email), {
-    properties: { [PLACE_PROPERTY]: place },
+  const [{ id }] = await Promise.all([
+    joinWaitlist(email),
+    kit("POST", "/custom_fields", { label: PLACE_FIELD.label }),
+  ]);
+  await kit("PUT", `/subscribers/${id}`, {
+    email_address: email,
+    fields: { [PLACE_FIELD.key]: place },
   });
-  await ensureOk(updated, "save the place");
 }
 
 export function signEmail(email: string) {

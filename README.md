@@ -12,12 +12,15 @@ npm run dev
 
 ## Settings
 
-| Name                | What it is                                                   |
-| ------------------- | ------------------------------------------------------------ |
-| `RESEND_API_KEY`    | Resend key with full access, used to save people to the list |
-| `RESEND_SEGMENT_ID` | Optional, the Resend segment new people are added to         |
+| Name            | What it is                                               |
+| --------------- | -------------------------------------------------------- |
+| `KIT_API_KEY`   | Kit v4 key, saves people to the list                     |
+| `SMTP_HOST`     | Mail server, `smtp.mailgun.org` or `smtp.eu.mailgun.org` |
+| `SMTP_PORT`     | `587` unless your mail server says otherwise             |
+| `SMTP_USER`     | Mailgun SMTP login                                       |
+| `SMTP_PASSWORD` | Mailgun SMTP password                                    |
 
-The Resend account also needs a contact property called `place` (type: string).
+Kit keeps the list. Mailgun sends the welcome email the first time someone joins.
 
 ## Where things are
 
@@ -27,3 +30,4 @@ The Resend account also needs a contact property called `place` (type: string).
 - `components/prelaunch/engine`: scrolling, moving cloth, zip and sound
 - `app/privacy`: privacy page
 - `app/api/waitlist`: saves emails to the list
+- `emails/welcome.ts`: the welcome email, its pictures are in `public/email`

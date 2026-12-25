@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { sendWelcomeEmail } from "@/lib/mailer";
 import {
   isSignedEmail,
   joinWaitlist,
@@ -20,6 +22,14 @@ function unavailable(error: unknown) {
   return Response.json({ error: "unavailable" }, { status: 502 });
 }
 
+async function welcome(email: string) {
+  try {
+    await sendWelcomeEmail(email);
+  } catch (error) {
+    console.error("Welcome email failed", error);
+  }
+}
+
 export async function POST(request: Request) {
   const body = await readBody(request);
   if (body.website) return Response.json({ token: "" });
@@ -28,7 +38,8 @@ export async function POST(request: Request) {
   if (!email) return badRequest();
 
   try {
-    await joinWaitlist(email);
+    const { isNew } = await joinWaitlist(email);
+    if (isNew) after(() => welcome(email));
     return Response.json({ token: signEmail(email) });
   } catch (error) {
     return unavailable(error);

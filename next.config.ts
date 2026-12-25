@@ -17,7 +17,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:folder(cloth|look|sound)/:path*",
+        source: "/email/:path*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
+      {
+        source: "/:folder(cloth|look|sound|email)/:path*",
         headers: [
           {
             key: "Cache-Control",
