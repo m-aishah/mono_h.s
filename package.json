@@ -1,0 +1,33 @@
+{
+  "name": "mono-by-hs",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/m-aishah/mono_h.s.git"
+  },
+  "bugs": {
+    "url": "https://github.com/m-aishah/mono_h.s/issues"
+  },
+  "homepage": "https://github.com/m-aishah/mono_h.s#readme",
+  "dependencies": {
+    "@fontsource/instrument-sans": "^6.0.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "server-only": "^0.0.1",
+    "typescript": "^7.1.2"
+  }
+}
