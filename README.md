@@ -29,6 +29,7 @@ The list lives in a private Google Sheet. The script it needs is in `google-shee
 - `components/prelaunch/sections`: the words and layout of each part
 - `components/prelaunch/sections/film.ts`: the pictures in "This is the look"
 - `components/prelaunch/engine`: scrolling, moving cloth, zip and sound
+- `components/loader`: the loading screen people see on slow connections
 - `app/privacy`: privacy page
 - `app/api/waitlist`: saves emails to the list
 - `emails/welcome.ts`: the welcome email, its pictures are in `public/email`

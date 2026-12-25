@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { announceReady } from "@/components/loader/ready";
 import { SOUNDS } from "@/lib/site";
 import type { SoundState } from "./engine/ambient-sound";
 import { Experience, type Zone } from "./engine/experience";
@@ -67,6 +68,7 @@ function Stage({ phone, live, renderedAt, signup }: StageProps) {
       onArtHeight: setArtHeight,
     });
     experience.current = current;
+    void announceReady();
     return () => current.dispose();
   }, [live, phone]);
 

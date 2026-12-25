@@ -1,0 +1,124 @@
+.loader {
+  --slant: 34.22vh;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  overflow: hidden;
+  touch-action: none;
+}
+
+:global(:root[data-loader]) .loader {
+  display: block;
+}
+
+:global(:root:is([data-loader="skip"], [data-loader="open"])) .loader {
+  pointer-events: none;
+}
+
+.sheet {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100vw + var(--slant) + 34px);
+  filter: drop-shadow(10px 0 16px rgb(74 70 60 / 42%));
+}
+
+.cloth {
+  position: absolute;
+  inset: 0;
+  background: #f1f0ec url("/cloth/ivory.webp") center / cover;
+  clip-path: polygon(0 0, calc(100% - var(--slant)) 0, 100% 100%, 0 100%);
+}
+
+.seam {
+  position: absolute;
+  right: 14px;
+  bottom: 0;
+  width: var(--slant);
+  height: 100%;
+  fill: none;
+  stroke: #7d796e;
+  stroke-width: 1.6;
+  stroke-dasharray: 7 6;
+}
+
+.label {
+  position: absolute;
+  top: 50%;
+  left: 50vw;
+  width: min(642px, 91vw);
+  overflow: visible;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.35s ease;
+}
+
+:global(
+    :root:is([data-loader="sewing"], [data-loader="sewn"], [data-loader="open"])
+  )
+  .label {
+  opacity: 1;
+}
+
+.patch {
+  fill: var(--ink);
+  filter: drop-shadow(8px 14px 11px rgb(0 0 0 / 32%));
+  transition: filter 0.5s ease;
+}
+
+:global(:root:is([data-loader="sewn"], [data-loader="open"])) .patch {
+  filter: drop-shadow(2px 3px 3px rgb(0 0 0 / 40%));
+}
+
+.sewn {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 9;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+.stitches {
+  fill: none;
+  stroke: var(--ivory);
+  stroke-width: 2.1;
+  stroke-dasharray: 8 6;
+}
+
+.needle {
+  transition: opacity 0.25s ease;
+}
+
+:global(:root:is([data-loader="sewn"], [data-loader="open"])) .needle {
+  opacity: 0;
+}
+
+:global(:root[data-loader="skip"]) .loader {
+  animation: fade 0.3s ease both;
+}
+
+:global(:root[data-loader="open"]) .sheet {
+  animation: slide 1.7s cubic-bezier(0.62, 0.02, 0.24, 1) both;
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slide {
+  to {
+    transform: translate3d(calc(-100% - 60px), 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .needle {
+    display: none;
+  }
+
+  :global(:root[data-loader="open"]) .sheet {
+    animation: fade 0.6s ease both;
+  }
+}
