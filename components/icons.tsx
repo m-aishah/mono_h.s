@@ -1,6 +1,8 @@
 import type { SVGProps } from "react";
 import { BY_HS_PATH, INSTAGRAM_PATH, MONO_PATH } from "./brand-paths";
 
+type IconDrawing = { lines: string[]; stitch?: string; solid?: string };
+
 const ICONS = {
   hanger: {
     lines: [
@@ -24,22 +26,23 @@ const ICONS = {
     lines: ["M48 10L85 29V68L48 87L11 68V29Z", "M11 29L48 48L85 29M48 48V87"],
     stitch: "M19 41L40 52V73L19 62.5Z",
   },
-  globe: {
+  worldwide: {
     lines: [
-      "M48 12A36 36 0 1 0 48 84A36 36 0 1 0 48 12Z",
-      "M48 12C27 31 27 65 48 84C69 65 69 31 48 12ZM12 48H84",
+      "M43 30A23 23 0 1 0 43 76A23 23 0 1 0 43 30Z",
+      "M43 30C30 41 30 65 43 76C56 65 56 41 43 30ZM20 53H66",
     ],
-    stitch: "M22 30H74M22 66H74",
+    stitch: "M59.5 17.7A39 39 0 1 0 80.8 43.6",
+    solid:
+      "M66.5 15.6C70.1 15.9 72.4 18.6 74.9 21.7L90.4 21.7L92.8 24.9L80.8 29.2L84.0 34.3L88.8 34.3L90.7 36.7L84.8 38.9L81.2 44.1L79.4 41.7L80.5 37.0L76.3 32.7L69.2 43.3L66.7 40.2L70.5 25.2C68.0 22.0 66.0 19.1 66.5 15.6Z",
   },
-  message: { lines: ["M11 16H85V68H46L28 85V68H11Z"], stitch: undefined },
+  message: { lines: ["M11 16H85V68H46L28 85V68H11Z"] },
   pin: {
     lines: [
       "M48 89C29 65 18 53 18 38A30 30 0 0 1 78 38C78 53 67 65 48 89Z",
       "M48 28A10 10 0 1 0 48 48A10 10 0 1 0 48 28Z",
     ],
-    stitch: undefined,
   },
-} as const;
+} satisfies Record<string, IconDrawing>;
 
 export type IconName = keyof typeof ICONS;
 
@@ -48,6 +51,7 @@ type IconShapeProps = {
   weight?: number;
   stitchWeight?: number;
   stitchColor?: string;
+  stitchDash?: string;
   stitched?: boolean;
   fill?: string;
 };
@@ -57,10 +61,11 @@ export function IconShape({
   weight = 2.6,
   stitchWeight = 1.7,
   stitchColor = "currentColor",
+  stitchDash = "4.5 4",
   stitched = true,
   fill = "none",
 }: IconShapeProps) {
-  const { lines, stitch } = ICONS[name];
+  const { lines, stitch, solid }: IconDrawing = ICONS[name];
   return (
     <g fill="none" strokeLinejoin="round" strokeLinecap="round">
       {lines.map((line, i) => (
@@ -77,9 +82,10 @@ export function IconShape({
           d={stitch}
           stroke={stitchColor}
           strokeWidth={stitchWeight}
-          strokeDasharray="4.5 4"
+          strokeDasharray={stitchDash}
         />
       )}
+      {solid && <path d={solid} fill="currentColor" />}
     </g>
   );
 }

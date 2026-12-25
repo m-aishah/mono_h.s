@@ -156,8 +156,14 @@ export function SignupForm({ signup, phone }: SignupFormProps) {
                 : "You’ll hear before everyone else. Leave any time."}
             </span>
             <span className={styles.delivery}>
-              <Icon name="globe" size={20} weight={5} stitched={false} />
-              Delivering worldwide
+              <Icon
+                name="worldwide"
+                size={28}
+                weight={4.2}
+                stitchWeight={3.6}
+                stitchDash="7 8"
+              />
+              Worldwide delivery
             </span>
           </p>
         </>
