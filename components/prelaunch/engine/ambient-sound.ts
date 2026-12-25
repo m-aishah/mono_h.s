@@ -4,9 +4,10 @@ const CROSSFADE_SECONDS = 3;
 const UNLOCK_EVENTS = ["pointerup", "touchend", "click", "keydown"] as const;
 const TOGGLE_GUARD = 500;
 
-function createPlayer(source: string) {
-  const audio = new Audio(source);
-  audio.preload = "auto";
+function createPlayer(source: string, preload: "none" | "auto") {
+  const audio = new Audio();
+  audio.preload = preload;
+  audio.src = source;
   return audio;
 }
 
@@ -24,9 +25,14 @@ export class AmbientSound {
     private readonly onChange: (state: SoundState) => void,
   ) {
     this.ambient = sources.ambient
-      ? [createPlayer(sources.ambient), createPlayer(sources.ambient)]
+      ? [
+          createPlayer(sources.ambient, "none"),
+          createPlayer(sources.ambient, "none"),
+        ]
       : [];
-    this.zip = createPlayer(sources.zip);
+    this.zip = createPlayer(sources.zip, "auto");
+    if (document.readyState === "complete") this.loadAmbient();
+    else window.addEventListener("load", this.loadAmbient, { once: true });
     for (const name of UNLOCK_EVENTS) {
       window.addEventListener(name, this.unlock);
     }
@@ -66,10 +72,15 @@ export class AmbientSound {
   }
 
   dispose() {
+    window.removeEventListener("load", this.loadAmbient);
     this.stopListening();
     document.removeEventListener("visibilitychange", this.handleVisibility);
     this.pauseAll();
   }
+
+  private readonly loadAmbient = () => {
+    this.ambient.forEach((player) => (player.preload = "auto"));
+  };
 
   private readonly unlock = async () => {
     if (this.unlocking) return;
