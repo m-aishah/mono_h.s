@@ -32,4 +32,4 @@ The list lives in a private Google Sheet. The script it needs is in `google-shee
 - `components/loader`: the loading screen people see on slow connections
 - `app/privacy`: privacy page
 - `app/api/waitlist`: saves emails to the list
-- `emails/welcome.ts`: the welcome email, its pictures are in `public/email`
+- `emails`: the welcome email and the alert you get when someone joins, pictures are in `public/email`

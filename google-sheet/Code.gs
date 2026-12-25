@@ -43,7 +43,12 @@ function doPost(event) {
 
     if (action === "join") {
       if (!row) sheet.appendRow([asText(email), "", new Date()]);
-      return reply({ ok: true, isNew: !row });
+      return reply({
+        ok: true,
+        isNew: !row,
+        total: countPeople(sheet),
+        listUrl: SpreadsheetApp.getActiveSpreadsheet().getUrl(),
+      });
     }
     if (action === "place" && row) {
       sheet.getRange(row, 2).setValue(asText(place));
@@ -61,9 +66,19 @@ function getSheet() {
 }
 
 function findRow(sheet, email) {
-  const emails = sheet.getRange(1, 1, sheet.getLastRow() || 1, 1).getValues();
-  const index = emails.findIndex(([value]) => clean(value) === clean(email));
+  const index = readEmails(sheet).indexOf(clean(email));
   return index < 0 ? null : index + 1;
+}
+
+function countPeople(sheet) {
+  return readEmails(sheet).filter((email) => email.includes("@")).length;
+}
+
+function readEmails(sheet) {
+  return sheet
+    .getRange(1, 1, sheet.getLastRow() || 1, 1)
+    .getValues()
+    .map(([value]) => clean(value));
 }
 
 function clean(value) {

@@ -6,7 +6,12 @@ type SheetRequest =
   | { action: "join"; email: string }
   | { action: "place"; email: string; place: string };
 
-type SheetReply = { ok: boolean; isNew?: boolean };
+type SheetReply = {
+  ok: boolean;
+  isNew?: boolean;
+  total?: number;
+  listUrl?: string;
+};
 
 const secret = () => requireEnv("SHEET_SECRET");
 
@@ -25,8 +30,12 @@ async function writeToSheet(request: SheetRequest) {
 }
 
 export async function joinWaitlist(email: string) {
-  const { isNew = false } = await writeToSheet({ action: "join", email });
-  return { isNew };
+  const {
+    isNew = false,
+    total,
+    listUrl,
+  } = await writeToSheet({ action: "join", email });
+  return { isNew, total, listUrl };
 }
 
 export async function savePlace(email: string, place: string) {

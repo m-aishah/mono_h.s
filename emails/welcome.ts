@@ -1,25 +1,9 @@
 import { LAUNCH, SITE } from "@/lib/site";
+import { asset, COLORS, dot, FONT, fontFace } from "./brand";
 
-const COLORS = {
-  ivory: "#F5F4F0",
-  ink: "#23221F",
-  soft: "#4A483F",
-  sage: "#A5A195",
-  mint: "#D4E6DF",
-  mintDeep: "#6FA895",
-};
-
-const FONT = "'Instrument Sans','Helvetica Neue',Helvetica,Arial,sans-serif";
-
-const asset = (name: string) => `${SITE.url}/email/${name}`;
 const calendarUrl = `${SITE.url}/first-drop.ics`;
 
 export const leaveUrl = `mailto:${SITE.email}?subject=${encodeURIComponent("Leave the list")}`;
-
-const dot = `<span style="color:${COLORS.mintDeep}">.</span>`;
-
-const fontFace = (weight: 400 | 500) =>
-  `@font-face{font-family:'Instrument Sans';font-weight:${weight};src:url('${asset(`instrument-sans-${weight}.woff2`)}') format('woff2')}`;
 
 const html = `<!doctype html>
 <html lang="en">

@@ -1,5 +1,6 @@
 import "server-only";
 import { createTransport } from "nodemailer";
+import { type Signup, signupAlert } from "@/emails/signup-alert";
 import { leaveUrl, welcomeEmail } from "@/emails/welcome";
 import { requireEnv } from "@/lib/env";
 import { SITE } from "@/lib/site";
@@ -27,5 +28,13 @@ export async function sendWelcomeEmail(to: string) {
     to,
     list: { unsubscribe: leaveUrl },
     ...welcomeEmail,
+  });
+}
+
+export async function sendSignupAlert(signup: Signup) {
+  await createMailer().sendMail({
+    from: { name: "MONO waitlist", address: requireEnv("SMTP_USER") },
+    to: SITE.email,
+    ...signupAlert(signup),
   });
 }
