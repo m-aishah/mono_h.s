@@ -23,7 +23,7 @@ export function runLoader({ readyEvent, assets }: LoaderOptions) {
   const loadedShare = () => {
     const scripts = [
       ...document.querySelectorAll<HTMLScriptElement>(
-        "script[src]:not([nomodule])",
+        'script[src^="/_next/"]:not([nomodule])',
       ),
     ].map((script) => script.src);
     const urls = [

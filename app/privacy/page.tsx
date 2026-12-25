@@ -39,7 +39,7 @@ const ANSWERS = [
   },
   {
     title: "On this website",
-    text: "We don’t use advertising trackers. The services that run the website may see basic details, like your internet address, to keep it working and safe.",
+    text: "We don’t use cookies or advertising trackers. We count visits, and see things like which page was opened, roughly where visitors are and what kind of device they use, but not who you are. The services that run the website may see basic details, like your internet address, to keep it working and safe.",
   },
 ];
 
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
           </p>
         </section>
-        <p className={styles.updated}>Last updated 25 December 2026</p>
+        <p className={styles.updated}>Last updated 26 December 2026</p>
       </main>
       <SiteFooter />
     </>
