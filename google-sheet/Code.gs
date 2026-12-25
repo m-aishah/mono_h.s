@@ -61,16 +61,17 @@ function getSheet() {
 }
 
 function findRow(sheet, email) {
-  const match = sheet
-    .getRange("A:A")
-    .createTextFinder(email)
-    .matchEntireCell(true)
-    .findNext();
-  return match ? match.getRow() : null;
+  const emails = sheet.getRange(1, 1, sheet.getLastRow() || 1, 1).getValues();
+  const index = emails.findIndex(([value]) => clean(value) === clean(email));
+  return index < 0 ? null : index + 1;
+}
+
+function clean(value) {
+  return String(value).trim().replace(/^'/, "").toLowerCase();
 }
 
 function asText(value) {
-  return `'${value}`;
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
 }
 
 function reply(body) {
