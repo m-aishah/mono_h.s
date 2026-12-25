@@ -35,7 +35,7 @@ export async function joinWaitlist(email: string) {
     total,
     listUrl,
   } = await writeToSheet({ action: "join", email });
-  return { isNew, total, listUrl };
+  return { isNew, total, listUrl: process.env.SHEET_LINK || listUrl };
 }
 
 export async function savePlace(email: string, place: string) {
