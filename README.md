@@ -14,13 +14,14 @@ npm run dev
 
 | Name            | What it is                                               |
 | --------------- | -------------------------------------------------------- |
-| `KIT_API_KEY`   | Kit v4 key, saves people to the list                     |
+| `SHEET_URL`     | Web app link from the Google Sheet script                |
+| `SHEET_SECRET`  | Printed when you run `setup` in the script               |
 | `SMTP_HOST`     | Mail server, `smtp.mailgun.org` or `smtp.eu.mailgun.org` |
 | `SMTP_PORT`     | `587` unless your mail server says otherwise             |
 | `SMTP_USER`     | Mailgun SMTP login                                       |
 | `SMTP_PASSWORD` | Mailgun SMTP password                                    |
 
-Kit keeps the list. Mailgun sends the welcome email the first time someone joins.
+The list lives in a private Google Sheet. The script it needs is in `google-sheet/Code.gs`. Mailgun sends the welcome email the first time someone joins.
 
 ## Where things are
 

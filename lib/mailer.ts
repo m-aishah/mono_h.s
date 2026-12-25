@@ -1,13 +1,8 @@
 import "server-only";
 import { createTransport } from "nodemailer";
 import { leaveUrl, welcomeEmail } from "@/emails/welcome";
+import { requireEnv } from "@/lib/env";
 import { SITE } from "@/lib/site";
-
-function requireEnv(name: string) {
-  const value = process.env[name];
-  if (!value) throw new Error(`${name} is not set`);
-  return value;
-}
 
 function createMailer() {
   const port = Number(process.env.SMTP_PORT || 587);

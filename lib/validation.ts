@@ -1,4 +1,5 @@
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMAIL_PATTERN =
+  /^[^\s@()<>[\]\\,;:"]+@[^\s@()<>[\]\\,;:"]+\.[^\s@()<>[\]\\,;:"]{2,}$/;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_PLACE_LENGTH = 120;
 
