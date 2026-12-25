@@ -1,0 +1,40 @@
+.logo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--ivory);
+  pointer-events: none;
+}
+
+.logo svg {
+  width: min(760px, 80%);
+}
+
+.footer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0.999;
+}
+
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px 40px;
+  padding: clamp(56px, 6vw, 92px) var(--gutter);
+  background: var(--ink);
+  color: var(--ivory);
+}
+
+.invite p {
+  margin: 0;
+  font-size: clamp(32px, 4vw, 60px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}

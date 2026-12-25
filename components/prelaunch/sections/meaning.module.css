@@ -1,0 +1,119 @@
+.words {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  justify-content: start;
+  align-items: baseline;
+  font-size: clamp(50px, 14vw, 206px);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.92;
+}
+
+.words > span {
+  display: inline-block;
+}
+
+.half {
+  color: #837f71;
+}
+
+.meanings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 40px;
+}
+
+.meanings > div {
+  flex: 1 1 260px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--ink);
+}
+
+.meanings h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 30px;
+}
+
+.meanings p {
+  max-width: 380px;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.phone.phone {
+  z-index: 3;
+  display: block;
+  padding: 0 20px;
+}
+
+.phoneStack {
+  position: absolute;
+  top: 27svh;
+  right: 20px;
+  left: 20px;
+}
+
+.phoneWord {
+  position: relative;
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 15.1vw;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.phoneWord > span {
+  display: inline-block;
+}
+
+.before,
+.after {
+  position: absolute;
+  top: 0;
+}
+
+.before {
+  right: 100%;
+}
+
+.after {
+  left: 100%;
+}
+
+.stitch {
+  height: 0;
+  margin-top: 26px;
+  border-top: 1.5px dashed var(--ink);
+  transform-origin: 0 0;
+}
+
+.swap {
+  display: grid;
+  margin-top: 22px;
+}
+
+.swap p {
+  grid-area: 1 / 1;
+  max-width: 330px;
+  margin: 0;
+  font-size: 25px;
+  letter-spacing: -0.02em;
+  line-height: 33px;
+}
+
+@media (max-height: 700px) {
+  .phoneStack {
+    top: 22svh;
+  }
+
+  .swap p {
+    font-size: 22px;
+    line-height: 29px;
+  }
+}

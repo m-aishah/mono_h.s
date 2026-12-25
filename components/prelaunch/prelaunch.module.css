@@ -1,0 +1,66 @@
+.web,
+.phone {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.phone {
+  display: none;
+}
+
+.scroller {
+  --p: 0;
+  --film: 0s;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  outline: none;
+  background: var(--ivory) url("/cloth/ivory.webp") center / cover;
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.track {
+  height: 903vh;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cloth {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.hero {
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 759px) {
+  .web {
+    display: none;
+  }
+
+  .phone {
+    display: block;
+  }
+
+  .track {
+    height: 766svh;
+  }
+}

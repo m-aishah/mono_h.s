@@ -1,0 +1,225 @@
+.hero {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: stretch;
+  height: 100%;
+}
+
+.copy {
+  display: flex;
+  flex: 1.35 1 340px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(24px, 3vw, 44px);
+  min-width: 0;
+  padding: clamp(8px, 9vw, 150px) var(--gutter) clamp(36px, 4vw, 64px);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2vw, 30px);
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(50px, 7.4vw, 116px);
+  font-weight: 500;
+  letter-spacing: -0.052em;
+  line-height: 0.97;
+}
+
+.intro p {
+  max-width: 540px;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.5;
+}
+
+.launch,
+.signup {
+  max-width: 620px;
+}
+
+.date {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 20px;
+  margin-bottom: 12px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.date span:last-child {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+.timer {
+  display: flex;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--ink);
+}
+
+.timer > div {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.timer > div > div:first-child {
+  font-size: clamp(36px, 4vw, 58px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.timer > div > div:last-child {
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.art {
+  position: relative;
+  flex: 1 1 340px;
+  min-width: 0;
+  min-height: 0;
+  clip-path: inset(0 0 0 -60vw);
+}
+
+.art > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pull {
+  animation: pull 6s ease-in-out infinite alternate;
+}
+
+@keyframes pull {
+  from {
+    transform: rotate(-3.5deg);
+  }
+
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+@media (min-width: 760px) and (max-height: 520px) {
+  .copy {
+    justify-content: center;
+    gap: 14px;
+    padding-block: 12px;
+  }
+
+  .intro h1 {
+    font-size: 40px;
+  }
+
+  .intro p {
+    display: none;
+  }
+
+  .timer {
+    padding-top: 8px;
+  }
+
+  .timer > div > div:first-child {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 759px) {
+  .hero {
+    --zip-return: max(0, min(1, (var(--p) - 0.14) / 0.3));
+
+    flex-direction: column-reverse;
+    flex-wrap: nowrap;
+  }
+
+  .copy {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 78vw 20px clamp(16px, 6.4svh, 64px);
+  }
+
+  .intro {
+    gap: 14px;
+    margin-bottom: auto;
+  }
+
+  .intro h1 {
+    font-size: min(12.9vw, 54px);
+    line-height: 0.98;
+  }
+
+  .intro p {
+    max-width: 290px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .timer {
+    padding-top: 10px;
+  }
+
+  .timer > div > div:first-child {
+    font-size: 28px;
+  }
+
+  .art {
+    position: absolute;
+    inset: 0;
+    clip-path: none;
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 34%,
+      rgb(0 0 0 / calc(0.42 + 0.58 * var(--zip-return))) 47%,
+      rgb(0 0 0 / calc(0.16 + 0.84 * var(--zip-return))) 60%,
+      rgb(0 0 0 / calc(0.05 + 0.95 * var(--zip-return))) 74%
+    );
+  }
+}
+
+@media (max-width: 759px) and (max-height: 700px) {
+  .copy {
+    gap: 12px;
+    padding-top: 33svh;
+  }
+
+  .intro {
+    gap: 8px;
+  }
+
+  .intro h1 {
+    font-size: min(12.9vw, 41px);
+  }
+
+  .intro p {
+    line-height: 22px;
+  }
+
+  .timer > div > div:first-child {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pull {
+    animation: none;
+  }
+}

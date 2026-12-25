@@ -1,0 +1,19 @@
+.feelings {
+  color: var(--ivory);
+}
+
+.feelings p {
+  max-width: 1000px;
+  margin: 0;
+  font-size: clamp(38px, 5.6vw, 84px);
+  font-weight: 500;
+  letter-spacing: -0.048em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.4vw, 20px);
+}
