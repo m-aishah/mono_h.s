@@ -1,3 +1,5 @@
+/** @OnlyCurrentDoc */
+
 const HEADERS = ["Email", "City and country", "Joined"];
 const SECRET_NAME = "SHEET_SECRET";
 
@@ -18,6 +20,13 @@ function setup() {
     );
   }
   console.log(`${SECRET_NAME}: ${properties.getProperty(SECRET_NAME)}`);
+}
+
+function doGet() {
+  const connected = getSheet().getRange(1, 1).getValue() === HEADERS[0];
+  return ContentService.createTextOutput(
+    connected ? "MONO waitlist is connected." : "Run setup first.",
+  );
 }
 
 function doPost(event) {
