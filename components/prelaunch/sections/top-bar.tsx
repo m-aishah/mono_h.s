@@ -12,12 +12,12 @@ type TopBarProps = {
 };
 
 const WEB = {
-  logo: segment(0.96, 0.26),
-  join: segment(0.98, 0.24),
+  logo: segment(0.4, 0.03),
+  join: segment(0.94, 0.2),
   darkLogo: `${segment(3, 0.3)} * (1 - ${segment(6.6, 0.3)})`,
   darkSound: `${segment(3, 0.3)} * (1 - ${segment(6.6, 0.3)})`,
   sageSound: segment(13, 0.3),
-  heroSound: segment(1.02, 0.26),
+  heroSound: segment(0.57, 0.04),
 };
 
 const PHONE = {

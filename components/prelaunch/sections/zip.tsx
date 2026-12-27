@@ -229,7 +229,7 @@ export function Zip({ phone, opening, artHeight, daysLeft }: ZipProps) {
         </g>
       </g>
 
-      <g style={{ opacity: phone ? 1 : `calc(1 - ${segment(0.84, 0.18)})` }}>
+      <g>
         <g clipPath={url("label-area")}>
           <g filter={url("label-shadow")}>
             <path data-label-outline d={label.outline} fill="#F5F4F0" />
@@ -244,7 +244,9 @@ export function Zip({ phone, opening, artHeight, daysLeft }: ZipProps) {
             d={label.logo}
             fill="#23221F"
             fillRule="evenodd"
-            style={{ opacity: phone ? `calc(1 - ${segment(0.5, 0.03)})` : 1 }}
+            style={{
+              opacity: `calc(1 - ${segment(phone ? 0.5 : 0.4, 0.03)})`,
+            }}
           />
           <g clipPath={url("label")}>
             <path

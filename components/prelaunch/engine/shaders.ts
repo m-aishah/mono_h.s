@@ -69,30 +69,19 @@ vec3 sage(float light, float grain) {
 }
 `;
 
-export const BLENDED_CLOTH = `${SILK}
-uniform float inkCover, sageCover;
-
-void main() {
-  vec2 q = gl_FragCoord.xy / resolution.y;
-  q.y = 1. - q.y;
-  if (resolution.x < resolution.y) q *= .72;
-  float light = compress(foldLight(q));
-  float grain = hash(gl_FragCoord.xy) - .5;
-  vec3 color = mix(ivory(light, grain), ink(light, grain), inkCover);
-  gl_FragColor = vec4(mix(color, sage(light, grain), sageCover), 1.);
-}`;
-
-export const SLIDING_CLOTH = `${SILK}
+export const CLOTH = `${SILK}
 uniform float ivoryCover, inkCover, ivoryReturn, sageCover;
+uniform float inkBlend, sageBlend, portraitScale;
 
 void main() {
   float aspect = resolution.y / resolution.x;
+  float reach = max(1., resolution.x / resolution.y / .47);
   float scale = 1.;
   vec2 q = gl_FragCoord.xy / resolution.y;
   q.y = 1. - q.y;
   float y = q.y, x = gl_FragCoord.x / resolution.x;
   if (resolution.x < resolution.y) {
-    scale = 1.5;
+    scale = portraitScale;
     q = q * scale + vec2(.12, 0.);
   }
 
@@ -105,7 +94,7 @@ void main() {
       .020 * sin(y * 8. - time * 1.5 + cover * 13.) +
       .008 * sin(y * 19. + time * 2.1 + cover * 21.)
     );
-    float inside = x - hem - .3422 * y * aspect;
+    float inside = (x - hem - .3422 * y * aspect) * reach;
     if (inside > 0.) {
       top = float(i) + 1.;
       fromHem = inside;
@@ -138,8 +127,11 @@ void main() {
   bool isSage = top > 3.5;
   vec3 color = isInk ? ink(light, grain) : (isSage ? sage(light, grain) : ivory(light, grain));
 
+  color = mix(color, ink(light, grain), inkBlend);
+  color = mix(color, sage(light, grain), sageBlend);
+
   if (top > .5 && moving > .01) {
-    float px = 1.4 / resolution.x;
+    float px = 1.4 * reach / resolution.x;
     float dash = step(.42, fract(y * aspect * 21.));
     float stitch = (1. - smoothstep(px * .7, px * 1.6, abs(fromHem - .036))) * dash;
     vec3 thread = isInk ? vec3(.52, .51, .48) : (isSage ? vec3(.88, .86, .81) : vec3(.55, .53, .49));

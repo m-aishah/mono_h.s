@@ -1,6 +1,6 @@
 import { AmbientSound, type SoundState } from "./ambient-sound";
 import { ClothRenderer } from "./cloth-renderer";
-import { LogoFlight, WipedScene } from "./cloth-wipe";
+import { LogoFlight, WipedScene, artFrame } from "./cloth-wipe";
 import { FilmPhotos } from "./film-photos";
 import { GuidedScroll } from "./guided-scroll";
 import { HangingTags } from "./hanging-tags";
@@ -11,7 +11,7 @@ import {
   labelLogoPosition,
 } from "./label-geometry";
 import type { Journey } from "./pacing";
-import { PHONE_ART_WIDTH } from "./timeline";
+import { HERO_WIPE, PHONE_ART_WIDTH } from "./timeline";
 import { phoneZipShift } from "./zip-geometry";
 
 export type Zone = "hero" | "story" | "footer";
@@ -30,12 +30,13 @@ const CLOSING_SHOT_AT = 18;
 const ZIP_STARTS_AT = 0.1;
 const LABEL_INTERVAL = 30;
 
-const SCENE_WIPES: Record<string, number> = {
-  hero: 0.6,
+const PHONE_WIPES = {
+  hero: HERO_WIPE.phone,
   meaning: 2.9,
   feelings: 6.5,
   promises: 12.95,
 };
+const WEB_WIPES = { hero: HERO_WIPE.web };
 
 const zoneAt = (progress: number): Zone =>
   progress < 0.7 ? "hero" : progress < 13.9 ? "story" : "footer";
@@ -53,6 +54,7 @@ export class Experience {
   private readonly scenes: WipedScene[] = [];
   private readonly flight: LogoFlight | null = null;
   private readonly tags: HangingTags | null = null;
+  private readonly art: SVGSVGElement;
   private readonly swatch: HTMLCanvasElement | null;
   private readonly footer: HTMLElement | null;
   private readonly labelParts: {
@@ -100,15 +102,18 @@ export class Experience {
       shades: findAll("label-shade"),
     };
 
+    const wipes = options.phone ? PHONE_WIPES : WEB_WIPES;
+    for (const [name, start] of Object.entries(wipes)) {
+      const scene = scroller.querySelector<HTMLElement>(
+        `[data-scene="${name}"]`,
+      );
+      if (scene) this.scenes.push(new WipedScene(scene, start));
+    }
+    const logo = find<HTMLElement>("logo");
+    if (logo) this.flight = new LogoFlight(logo, wipes.hero);
+    this.art = find<SVGSVGElement>("drag")!;
+
     if (options.phone) {
-      for (const [name, start] of Object.entries(SCENE_WIPES)) {
-        const scene = scroller.querySelector<HTMLElement>(
-          `[data-scene="${name}"]`,
-        );
-        if (scene) this.scenes.push(new WipedScene(scene, start));
-      }
-      const logo = find<HTMLElement>("logo");
-      if (logo) this.flight = new LogoFlight(logo);
       const tags = find<SVGSVGElement>("tags");
       if (tags) this.tags = new HangingTags(tags);
     }
@@ -258,8 +263,9 @@ export class Experience {
     if (progress > 11.1 && progress < 13.6) this.tags?.update(progress, time);
 
     const size = { width: scroller.clientWidth, height: scroller.clientHeight };
-    this.scenes.forEach((scene) => scene.update(progress, clock, size));
-    this.flight?.update(progress, this.logoOrigin(), size);
+    const art = artFrame(this.art);
+    this.scenes.forEach((scene) => scene.update(progress, clock, size, art));
+    this.flight?.update(progress, this.logoOrigin(), size, art);
     this.showPlainCloth(!this.cloth?.isWorking);
     const swatch =
       progress < 11.6 && this.filmTime > CLOSING_SHOT_AT ? this.swatch : null;

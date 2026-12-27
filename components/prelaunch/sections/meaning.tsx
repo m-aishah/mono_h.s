@@ -9,17 +9,17 @@ const MEANINGS = [
   {
     word: "Monochrome",
     text: "Always put together. Everything lines up, so your look feels finished.",
-    from: 1.85,
+    from: 1.7,
   },
   {
     word: "Kimono",
     text: "Clean lines and easy shapes that move with you.",
-    from: 1.98,
+    from: 1.83,
   },
   {
     word: "Together",
     text: "Japandi calm, chic and classy, for women and men.",
-    from: 2.11,
+    from: 1.96,
   },
 ];
 
@@ -35,21 +35,21 @@ export function MeaningWeb() {
         </h2>
         <div role="img" aria-label={WORDS_LABEL} className={styles.words}>
           <span />
-          <span style={show(0.9)}>mono</span>
+          <span style={show(0.86)}>mono</span>
           <span
             className={styles.half}
-            style={show(1.25, { rise: 0, shift: 5 })}
+            style={show(1.1, { rise: 0, shift: 5 })}
           >
             chrome
           </span>
           <span
             className={styles.half}
-            style={show(1.62, { rise: 0, shift: -5 })}
+            style={show(1.46, { rise: 0, shift: -5 })}
           >
             ki
           </span>
-          <span style={show(1.5)}>mono</span>
-          <span style={show(1.62, { rise: 0 })}>
+          <span style={show(1.34)}>mono</span>
+          <span style={show(1.46, { rise: 0 })}>
             <Dot />
           </span>
         </div>

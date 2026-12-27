@@ -1,11 +1,12 @@
-import { PHONE_ART_WIDTH, SLANT, clamp01, easeSegment } from "./timeline";
+import { SLANT, clamp01, easeSegment } from "./timeline";
 
 const EDGE_STEPS = 48;
 const DRAG = 64;
-const FLIGHT_END = 1.14;
+const FLIGHT = { ready: -0.15, settle: 0.42, end: 0.54 };
 
 type Size = { width: number; height: number };
 type LogoOrigin = { x: number; y: number; width: number };
+export type ArtFrame = { left: number; scale: number };
 type Phase = "before" | "during" | "after";
 
 function hemPosition(
@@ -28,9 +29,18 @@ function hemPosition(
   );
 }
 
+/** Where the hero drawing sits on screen, matching its xMaxYMin slice. */
+export function artFrame(svg: SVGSVGElement): ArtFrame {
+  const box = svg.parentElement!;
+  const { width, height } = svg.viewBox.baseVal;
+  const scale = Math.max(box.clientWidth / width, box.clientHeight / height);
+  return { left: box.offsetLeft + box.clientWidth - width * scale, scale };
+}
+
 const softLimit = (value: number, softness: number) =>
-  softness *
-  Math.log(1 + Math.exp(Math.max(-40, Math.min(40, value / softness))));
+  value > 40 * softness
+    ? value
+    : softness * Math.log1p(Math.exp(value / softness));
 
 export class WipedScene {
   private phase: Phase = "before";
@@ -45,7 +55,7 @@ export class WipedScene {
     this.shadow = scene.querySelector("[data-hem-shadow]");
   }
 
-  update(progress: number, clock: number, size: Size) {
+  update(progress: number, clock: number, size: Size, art: ArtFrame) {
     const cover = easeSegment(progress, this.start, 0.5);
     const phase: Phase =
       cover <= 0.0005 ? "before" : cover >= 0.9995 ? "after" : "during";
@@ -64,7 +74,6 @@ export class WipedScene {
     }
 
     const aspect = size.height / size.width;
-    const unit = PHONE_ART_WIDTH / size.width;
     const edge: string[] = [];
     const shadow: string[] = [];
     for (let i = 0; i <= EDGE_STEPS; i++) {
@@ -72,7 +81,7 @@ export class WipedScene {
       const x = hemPosition(cover, y, aspect, 20 + clock);
       edge.push(`${Math.max(0, x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%`);
       shadow.push(
-        `${(x * PHONE_ART_WIDTH - 5 + drag * unit).toFixed(1)} ${(y * PHONE_ART_WIDTH * aspect).toFixed(1)}`,
+        `${((x * size.width + drag - art.left) / art.scale - 5).toFixed(1)} ${((y * size.height) / art.scale).toFixed(1)}`,
       );
     }
     this.scene.style.clipPath = `polygon(0 0, ${edge.join(", ")}, 0 100%)`;
@@ -86,27 +95,31 @@ export class WipedScene {
 export class LogoFlight {
   private moved = false;
 
-  constructor(private readonly logo: HTMLElement) {}
+  constructor(
+    private readonly logo: HTMLElement,
+    private readonly start: number,
+  ) {}
 
-  update(progress: number, origin: LogoOrigin, size: Size) {
-    if (progress > FLIGHT_END) {
+  update(progress: number, origin: LogoOrigin, size: Size, art: ArtFrame) {
+    const { ready, settle, end } = FLIGHT;
+    const elapsed = progress - this.start;
+    if (elapsed > end) {
       if (this.moved) this.logo.style.transform = "";
       this.moved = false;
       return;
     }
-    if (progress < 0.45) return;
+    if (elapsed < ready) return;
     this.moved = true;
 
     const { logo } = this;
     const parent = logo.offsetParent as HTMLElement;
-    const unit = size.width / PHONE_ART_WIDTH;
     const homeX = logo.offsetLeft + parent.offsetLeft + logo.offsetWidth / 2;
     const homeY = logo.offsetTop + parent.offsetTop + logo.offsetHeight / 2;
-    const cover = easeSegment(progress, 0.6, 0.5);
-    const startX = origin.x * unit - DRAG * cover * cover;
-    const startY = origin.y * unit;
+    const cover = easeSegment(progress, this.start, 0.5);
+    const startX = art.left + origin.x * art.scale - DRAG * cover * cover;
+    const startY = origin.y * art.scale;
     const travel = Math.max(1, startX - homeX);
-    const halfWidth = (origin.width * unit) / 2;
+    const halfWidth = (origin.width * art.scale) / 2;
     const aspect = size.height / size.width;
 
     let x = startX;
@@ -114,7 +127,7 @@ export class LogoFlight {
     for (let i = 0; i < 4; i++) {
       const carriedTo =
         hemPosition(cover, y / size.height, aspect) * size.width +
-        26 * unit +
+        26 * art.scale +
         halfWidth;
       x = startX - softLimit(startX - carriedTo, 11);
       x = homeX + softLimit(x - homeX, 9);
@@ -123,9 +136,9 @@ export class LogoFlight {
     }
 
     const arrived = clamp01((startX - x) / travel);
-    const pending = 1 - clamp01((progress - 1.02) / 0.12);
+    const pending = 1 - clamp01((elapsed - settle) / (end - settle));
     const growth =
-      ((origin.width * unit) / logo.offsetWidth - 1) * (1 - arrived);
+      ((origin.width * art.scale) / logo.offsetWidth - 1) * (1 - arrived);
     logo.style.transform =
       `translate3d(${((x - homeX) * pending).toFixed(2)}px, ${((y - homeY) * pending).toFixed(2)}px, 0)` +
       ` scale(${(1 + growth * pending).toFixed(4)})`;

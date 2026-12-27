@@ -1,11 +1,20 @@
-import { BLENDED_CLOTH, SLIDING_CLOTH, VERTEX_SHADER } from "./shaders";
-import { easeSegment } from "./timeline";
+import { CLOTH, VERTEX_SHADER } from "./shaders";
+import { HERO_WIPE, easeSegment } from "./timeline";
 
 const FRAME_INTERVAL = 30;
 const MAX_SIDE = 900;
 const SWATCH_RATIO = 0.8;
 
 type Uniforms = Record<string, number>;
+
+const BARE: Uniforms = {
+  ivoryCover: 0,
+  inkCover: 0,
+  ivoryReturn: 0,
+  sageCover: 0,
+  inkBlend: 0,
+  sageBlend: 0,
+};
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)!;
@@ -51,9 +60,8 @@ export class ClothRenderer {
   private static prepare(gl: WebGLRenderingContext, phone: boolean) {
     const program = gl.createProgram();
     if (!program) return null;
-    const fragment = phone ? SLIDING_CLOTH : BLENDED_CLOTH;
     gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX_SHADER));
-    gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragment));
+    gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, CLOTH));
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
 
@@ -67,6 +75,8 @@ export class ClothRenderer {
     const position = gl.getAttribLocation(program, "position");
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    const portraitScale = gl.getUniformLocation(program, "portraitScale");
+    gl.uniform1f(portraitScale, phone ? 1.5 : 0.72);
     return program;
   }
 
@@ -77,14 +87,17 @@ export class ClothRenderer {
     stir: number,
     swatch: HTMLCanvasElement | null,
   ) {
-    if (!this.program || now - this.lastDraw < FRAME_INTERVAL) return;
+    const covers = this.covers(progress);
+    const isSweeping = covers.ivoryCover > 0 && covers.ivoryCover < 1;
+    const interval = isSweeping && !this.phone ? 0 : FRAME_INTERVAL;
+    if (!this.program || now - this.lastDraw < interval) return;
     this.lastDraw = now;
     const { width, height } = this.resize();
     if (swatch) this.drawSwatch(swatch, width, height, clock, stir);
     this.paint(0, 0, width, height, height, {
       time: 20 + clock,
       stir,
-      ...this.covers(progress),
+      ...covers,
     });
   }
 
@@ -92,11 +105,17 @@ export class ClothRenderer {
     const inkCover = easeSegment(progress, 2.9, 0.5);
     const ivoryReturn = easeSegment(progress, 6.5, 0.5);
     const sageCover = easeSegment(progress, 12.95, 0.5);
-    if (!this.phone) {
-      return { inkCover: inkCover * (1 - ivoryReturn), sageCover };
+    const wipe = this.phone ? HERO_WIPE.phone : HERO_WIPE.web;
+    const ivoryCover = easeSegment(progress, wipe, 0.5);
+    if (this.phone) {
+      return { ...BARE, ivoryCover, inkCover, ivoryReturn, sageCover };
     }
-    const ivoryCover = easeSegment(progress, 0.6, 0.5);
-    return { ivoryCover, inkCover, ivoryReturn, sageCover };
+    return {
+      ...BARE,
+      ivoryCover,
+      inkBlend: inkCover * (1 - ivoryReturn),
+      sageBlend: sageCover,
+    };
   }
 
   private drawSwatch(
@@ -115,9 +134,7 @@ export class ClothRenderer {
     this.paint(0, 0, w, h, h * 0.62, {
       time: 34 + clock * 1.15,
       stir,
-      ivoryCover: 0,
-      inkCover: 0,
-      ivoryReturn: 0,
+      ...BARE,
       sageCover: 1,
     });
     swatch

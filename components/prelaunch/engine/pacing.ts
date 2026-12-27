@@ -27,8 +27,13 @@ export const PHONE_JOURNEY: Journey = {
 };
 
 export const WEB_JOURNEY: Journey = {
-  stops: [0, 2.6, 3.95, 5.4, 6.35, 7.3, 12.75, 14.4],
-  pace: [{ until: 2.6, speed: 0.6 }, ...AFTER_MEANING],
+  stops: [0, 2.5, 3.95, 5.4, 6.35, 7.3, 12.75, 14.4],
+  pace: [
+    { until: 0.46, speed: 0.7 },
+    { until: 1, speed: 0.38, cloth: true },
+    { until: 2.5, speed: 0.75 },
+    ...AFTER_MEANING,
+  ],
 };
 
 const LOOK = { from: 7.3, to: 11.05 };

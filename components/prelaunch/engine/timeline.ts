@@ -11,3 +11,6 @@ export const smoothstep = (value: number) => {
 
 export const easeSegment = (progress: number, start: number, length: number) =>
   smoothstep((progress - start) / length);
+
+/** Where the cloth starts sweeping over the hero. */
+export const HERO_WIPE = { phone: 0.6, web: 0.5 };
