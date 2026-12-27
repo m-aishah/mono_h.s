@@ -2,6 +2,7 @@ import { AmbientSound, type SoundState } from "./ambient-sound";
 import { ClothRenderer } from "./cloth-renderer";
 import { LogoFlight, WipedScene } from "./cloth-wipe";
 import { FilmPhotos } from "./film-photos";
+import { GuidedScroll } from "./guided-scroll";
 import { HangingTags } from "./hanging-tags";
 import {
   LABEL_REST_TIME,
@@ -9,7 +10,7 @@ import {
   labelLayout,
   labelLogoPosition,
 } from "./label-geometry";
-import { FreeScroll, GuidedScroll, type ScrollDriver } from "./scroll-driver";
+import type { Journey } from "./pacing";
 import { PHONE_ART_WIDTH } from "./timeline";
 import { phoneZipShift } from "./zip-geometry";
 
@@ -17,6 +18,7 @@ export type Zone = "hero" | "story" | "footer";
 
 type Options = {
   phone: boolean;
+  journey: Journey;
   sounds: { ambient: string | null; zip: string };
   onOpening: (opening: number) => void;
   onZone: (zone: Zone) => void;
@@ -58,7 +60,7 @@ export class Experience {
     logo: Element | null;
     shades: Element[];
   };
-  private readonly scroll: ScrollDriver;
+  private readonly scroll: GuidedScroll;
   private readonly resizeObserver: ResizeObserver;
   private readonly reducedMotion = matchMedia(
     "(prefers-reduced-motion: reduce)",
@@ -111,9 +113,11 @@ export class Experience {
       if (tags) this.tags = new HangingTags(tags);
     }
 
-    this.scroll = options.phone
-      ? new GuidedScroll(scroller, this.reducedMotion)
-      : new FreeScroll(scroller, this.reducedMotion);
+    this.scroll = new GuidedScroll(
+      scroller,
+      options.journey,
+      this.reducedMotion,
+    );
     this.sound = new AmbientSound(
       options.sounds,
       () => this.progress >= ZIP_STARTS_AT && this.progress < 1,

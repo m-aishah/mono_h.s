@@ -19,6 +19,9 @@
   outline: none;
   background: var(--ivory) url("/cloth/ivory.webp") center / cover;
   scrollbar-width: none;
+  overscroll-behavior: contain;
+  touch-action: pan-x pinch-zoom;
+  scroll-snap-type: y mandatory;
 }
 
 .scroller[data-plain-cloth="ink"] {
@@ -36,8 +39,20 @@
 }
 
 .track {
+  --step: calc(60 * var(--svh));
+
   position: relative;
-  height: 903vh;
+  height: calc(100 * var(--svh) + var(--step) * var(--steps));
+}
+
+.stop {
+  position: absolute;
+  top: calc(var(--step) * var(--index));
+  left: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .stage {
@@ -69,27 +84,5 @@
 
   .phone {
     display: block;
-  }
-
-  .phone .scroller {
-    overscroll-behavior: contain;
-    touch-action: pan-x pinch-zoom;
-    scroll-snap-type: y mandatory;
-  }
-
-  .phone .track {
-    --step: calc(60 * var(--svh));
-
-    height: calc(calc(100 * var(--svh)) + var(--step) * var(--steps));
-  }
-
-  .stop {
-    position: absolute;
-    top: calc(var(--step) * var(--index));
-    left: 0;
-    width: 1px;
-    height: 1px;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 }

@@ -1,4 +1,3 @@
-export const TIMELINE_END = 14.6;
 export const PHONE_MAX_WIDTH = 759;
 export const SLANT = 0.3422;
 export const PHONE_ART_WIDTH = 390;

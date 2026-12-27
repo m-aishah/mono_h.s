@@ -25,13 +25,15 @@ export class Stepper {
   private lastWheel = 0;
   private lastDelta = 0;
   private lastStep = -Infinity;
+  private lastDirection = 0;
 
   constructor(
     private readonly scroller: HTMLElement,
     private readonly stopCount: number,
+    private readonly finishMoment: (steps: number) => boolean,
   ) {
     scroller.addEventListener("wheel", this.handleWheel, { passive: false });
-    scroller.addEventListener("keydown", this.handleKey);
+    window.addEventListener("keydown", this.handleKey);
     scroller.addEventListener("touchstart", this.startSwipe, { passive: true });
     scroller.addEventListener("touchmove", this.followSwipe, {
       passive: false,
@@ -53,7 +55,7 @@ export class Stepper {
 
   dispose() {
     this.scroller.removeEventListener("wheel", this.handleWheel);
-    this.scroller.removeEventListener("keydown", this.handleKey);
+    window.removeEventListener("keydown", this.handleKey);
     this.scroller.removeEventListener("touchstart", this.startSwipe);
     this.scroller.removeEventListener("touchmove", this.followSwipe);
     this.scroller.removeEventListener("touchend", this.endSwipe);
@@ -66,6 +68,7 @@ export class Stepper {
   }
 
   private move(steps: number) {
+    if (this.finishMoment(steps)) return;
     this.goTo(Math.round(this.position) + steps);
   }
 
@@ -108,7 +111,8 @@ export class Stepper {
   };
 
   private readonly handleWheel = (event: WheelEvent) => {
-    if (event.ctrlKey || !event.deltaY) return;
+    const isSideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    if (event.ctrlKey || !event.deltaY || isSideways) return;
     event.preventDefault();
 
     const now = event.timeStamp;
@@ -116,24 +120,23 @@ export class Stepper {
     const isNewGesture = now - this.lastWheel > GESTURE_GAP;
     const isTurning = delta * this.lastDelta < 0;
     const isStronger = Math.abs(delta) > Math.abs(this.lastDelta) * 1.6 + 8;
+    const isFading = Math.abs(delta) < Math.abs(this.lastDelta);
+    const isGoingBack = delta * this.lastDirection < 0;
     this.lastWheel = now;
     this.lastDelta = delta;
 
     const sinceStep = now - this.lastStep;
     const isSpinning =
-      Math.abs(delta) >= NOTCH_DELTA && sinceStep > NOTCH_COOLDOWN;
+      Math.abs(delta) >= NOTCH_DELTA && !isFading && sinceStep > NOTCH_COOLDOWN;
     const canStep =
-      isTurning ||
-      isNewGesture ||
-      this.wheelTotal !== 0 ||
-      isSpinning ||
-      isStronger;
-    if (sinceStep < STEP_COOLDOWN || !canStep) return;
+      isNewGesture || this.wheelTotal !== 0 || isSpinning || isStronger;
+    if (!isGoingBack && (sinceStep < STEP_COOLDOWN || !canStep)) return;
 
     if (isNewGesture || isTurning) this.wheelTotal = 0;
     this.wheelTotal += delta;
     if (Math.abs(this.wheelTotal) < WHEEL_THRESHOLD) return;
     this.lastStep = now;
+    this.lastDirection = Math.sign(delta);
     this.move(Math.sign(this.wheelTotal));
     this.wheelTotal = 0;
   };

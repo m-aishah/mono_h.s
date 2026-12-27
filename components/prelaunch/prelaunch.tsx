@@ -12,7 +12,7 @@ import { announceReady } from "@/components/loader/ready";
 import { SOUNDS } from "@/lib/site";
 import type { SoundState } from "./engine/ambient-sound";
 import { Experience, type Zone } from "./engine/experience";
-import { STOPS } from "./engine/pacing";
+import { PHONE_JOURNEY, WEB_JOURNEY } from "./engine/pacing";
 import { PHONE_MAX_WIDTH } from "./engine/timeline";
 import { Closing } from "./sections/closing";
 import { Feelings } from "./sections/feelings";
@@ -68,11 +68,13 @@ function Stage({ phone, live, renderedAt, signup }: StageProps) {
   const [sound, setSound] = useState<SoundState>("idle");
   const [artHeight, setArtHeight] = useState(DEFAULT_ART_HEIGHT);
   const countdown = useCountdown(renderedAt);
+  const journey = phone ? PHONE_JOURNEY : WEB_JOURNEY;
 
   useEffect(() => {
     if (!live || !scroller.current) return;
     const current = new Experience(scroller.current, {
       phone,
+      journey,
       sounds: SOUNDS,
       onOpening: setOpening,
       onZone: setZone,
@@ -82,7 +84,7 @@ function Stage({ phone, live, renderedAt, signup }: StageProps) {
     experience.current = current;
     void announceReady();
     return () => current.dispose();
-  }, [live, phone]);
+  }, [live, phone, journey]);
 
   useEffect(() => {
     experience.current?.fit();
@@ -99,16 +101,15 @@ function Stage({ phone, live, renderedAt, signup }: StageProps) {
     >
       <div
         className={styles.track}
-        style={{ "--steps": STOPS.length - 1 } as CSSProperties}
+        style={{ "--steps": journey.stops.length - 1 } as CSSProperties}
       >
-        {phone &&
-          STOPS.map((stop, index) => (
-            <span
-              key={stop}
-              className={styles.stop}
-              style={{ "--index": index } as CSSProperties}
-            />
-          ))}
+        {journey.stops.map((stop, index) => (
+          <span
+            key={stop}
+            className={styles.stop}
+            style={{ "--index": index } as CSSProperties}
+          />
+        ))}
         <div className={styles.stage}>
           <canvas data-cloth aria-hidden="true" className={styles.cloth} />
           <Story phone={phone} />
