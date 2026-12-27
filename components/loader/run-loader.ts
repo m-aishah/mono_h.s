@@ -48,14 +48,16 @@ export function runLoader({ readyEvent, assets }: LoaderOptions) {
 
   const download = async (url: string) => {
     while (true) {
+      const request = new AbortController();
+      const timer = setTimeout(() => request.abort(), LONGEST_DOWNLOAD);
       try {
-        const response = await fetch(url, {
-          signal: AbortSignal.timeout(LONGEST_DOWNLOAD),
-        });
+        const response = await fetch(url, { signal: request.signal });
         await response.arrayBuffer();
         return;
       } catch {
         await new Promise((resolve) => setTimeout(resolve, RETRY));
+      } finally {
+        clearTimeout(timer);
       }
     }
   };

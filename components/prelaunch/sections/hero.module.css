@@ -153,7 +153,7 @@
     inset: 0;
     justify-content: space-between;
     gap: 18px;
-    padding: 78vw 20px clamp(16px, 6.4svh, 64px);
+    padding: 78vw 20px clamp(16px, calc(6.4 * var(--svh)), 64px);
   }
 
   .intro {
@@ -198,7 +198,7 @@
 @media (max-width: 759px) and (max-height: 700px) {
   .copy {
     gap: 12px;
-    padding-top: 33svh;
+    padding-top: calc(33 * var(--svh));
   }
 
   .intro {

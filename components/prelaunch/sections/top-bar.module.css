@@ -57,7 +57,7 @@
 
   .join.join {
     position: absolute;
-    top: calc(100svh - 82px);
+    top: calc(calc(100 * var(--svh)) - 82px);
     right: 0;
     left: 0;
     width: 100%;

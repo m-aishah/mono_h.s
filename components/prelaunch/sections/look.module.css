@@ -47,6 +47,13 @@
   aspect-ratio: 4 / 5;
 }
 
+@supports not (aspect-ratio: 1) {
+  .film {
+    height: 0;
+    padding-top: 125%;
+  }
+}
+
 .film > div {
   position: absolute;
   inset: 0;
@@ -135,7 +142,7 @@
     align-items: flex-start;
     order: -1;
     width: 100%;
-    height: calc(100svh - 352px);
+    height: calc(calc(100 * var(--svh)) - 352px);
     overflow: hidden;
   }
 
@@ -146,7 +153,7 @@
 
 @media (max-width: 759px) and (max-height: 700px) {
   .frame {
-    height: calc(100svh - 292px);
+    height: calc(calc(100 * var(--svh)) - 292px);
   }
 
   .layout p {

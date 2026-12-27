@@ -22,6 +22,7 @@ import { MeaningPhone, MeaningWeb } from "./sections/meaning";
 import { PromisesPhone, PromisesWeb } from "./sections/promises";
 import { TopBar } from "./sections/top-bar";
 import { useCountdown } from "./use-countdown";
+import { useSmallViewport } from "./use-small-viewport";
 import { type Signup, useSignup } from "./use-signup";
 import styles from "./prelaunch.module.css";
 
@@ -29,9 +30,8 @@ const PHONE_QUERY = `(max-width: ${PHONE_MAX_WIDTH}px)`;
 const DEFAULT_ART_HEIGHT = 844;
 
 function subscribeToLayout(onChange: () => void) {
-  const query = matchMedia(PHONE_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
 }
 
 function useIsPhone() {
@@ -146,6 +146,7 @@ function Stage({ phone, live, renderedAt, signup }: StageProps) {
 export function Prelaunch({ renderedAt }: { renderedAt: number }) {
   const isPhone = useIsPhone();
   const signup = useSignup();
+  useSmallViewport();
   const live = isPhone !== null;
 
   return (

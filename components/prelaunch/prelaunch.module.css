@@ -1,7 +1,7 @@
 .web,
 .phone {
   position: relative;
-  height: 100svh;
+  height: calc(100 * var(--svh));
   overflow: hidden;
 }
 
@@ -21,6 +21,16 @@
   scrollbar-width: none;
 }
 
+.scroller[data-plain-cloth="ink"] {
+  background-color: var(--ink);
+  background-image: url("/cloth/ink.webp");
+}
+
+.scroller[data-plain-cloth="sage"] {
+  background-color: var(--sage);
+  background-image: url("/cloth/sage.webp");
+}
+
 .scroller::-webkit-scrollbar {
   display: none;
 }
@@ -33,7 +43,7 @@
 .stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: calc(100 * var(--svh));
   overflow: hidden;
   isolation: isolate;
 }
@@ -63,13 +73,14 @@
 
   .phone .scroller {
     overscroll-behavior: contain;
+    touch-action: pan-x pinch-zoom;
     scroll-snap-type: y mandatory;
   }
 
   .phone .track {
-    --step: 60svh;
+    --step: calc(60 * var(--svh));
 
-    height: calc(100svh + var(--step) * var(--steps));
+    height: calc(calc(100 * var(--svh)) + var(--step) * var(--steps));
   }
 
   .stop {

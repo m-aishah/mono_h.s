@@ -2,7 +2,9 @@ const LONGEST_LOAD = 30_000;
 const FIRST_RETRY = 1000;
 const SLOWEST_RETRY = 8000;
 
-type Photo = { image: HTMLImageElement; startsAt: number; loaded: boolean };
+const MOST_TRIES = 8;
+
+type Photo = { image: HTMLImageElement; startsAt: number; settled: boolean };
 
 /** Loads the film one photo at a time, in the order they are seen, and keeps trying if the connection drops. */
 export class FilmPhotos {
@@ -13,7 +15,7 @@ export class FilmPhotos {
     this.photos = images.map((image) => ({
       image,
       startsAt: Number(image.dataset.startsAt),
-      loaded: false,
+      settled: false,
     }));
     void this.loadAll().then(() => {
       if (!this.stop.signal.aborted) onLoaded();
@@ -21,7 +23,7 @@ export class FilmPhotos {
   }
 
   get playableUntil() {
-    return this.photos.find(({ loaded }) => !loaded)?.startsAt ?? Infinity;
+    return this.photos.find(({ settled }) => !settled)?.startsAt ?? Infinity;
   }
 
   dispose() {
@@ -30,10 +32,15 @@ export class FilmPhotos {
 
   private async loadAll() {
     let retryIn = FIRST_RETRY;
+    let tries = 0;
     while (!this.stop.signal.aborted) {
-      const next = this.photos.find(({ loaded }) => !loaded);
+      const next = this.photos.find(({ settled }) => !settled);
       if (!next) return;
-      if (await this.load(next)) {
+      tries += 1;
+      const isHopeless = tries >= MOST_TRIES && navigator.onLine;
+      if ((await this.load(next)) || isHopeless) {
+        next.settled = true;
+        tries = 0;
         retryIn = FIRST_RETRY;
         continue;
       }
@@ -42,8 +49,7 @@ export class FilmPhotos {
     }
   }
 
-  private async load(photo: Photo) {
-    const { image } = photo;
+  private async load({ image }: Photo) {
     const tooLong = new Promise<never>((_, reject) =>
       setTimeout(reject, LONGEST_LOAD),
     );
@@ -54,7 +60,6 @@ export class FilmPhotos {
       image.removeAttribute("src");
       return false;
     }
-    photo.loaded = true;
     image.dataset.loaded = "";
     return true;
   }

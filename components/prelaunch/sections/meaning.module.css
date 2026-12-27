@@ -52,7 +52,7 @@
 
 .phoneStack {
   position: absolute;
-  top: 27svh;
+  top: calc(27 * var(--svh));
   right: 20px;
   left: 20px;
 }
@@ -109,7 +109,7 @@
 
 @media (max-height: 700px) {
   .phoneStack {
-    top: 22svh;
+    top: calc(22 * var(--svh));
   }
 
   .swap p {

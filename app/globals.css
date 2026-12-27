@@ -8,7 +8,14 @@
   --mint: #d4e6df;
   --mint-deep: #6fa895;
   --gutter: clamp(20px, 4vw, 64px);
+  --svh: 1vh;
   --font: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+@supports (height: 1svh) {
+  :root {
+    --svh: 1svh;
+  }
 }
 
 *,

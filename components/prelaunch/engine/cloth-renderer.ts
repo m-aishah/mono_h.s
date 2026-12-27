@@ -21,9 +21,22 @@ export class ClothRenderer {
   private constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly gl: WebGLRenderingContext,
-    private readonly program: WebGLProgram,
+    private program: WebGLProgram | null,
     private readonly phone: boolean,
-  ) {}
+  ) {
+    canvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      this.program = null;
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+      this.locations.clear();
+      this.program = ClothRenderer.prepare(gl, phone);
+    });
+  }
+
+  get isWorking() {
+    return this.program !== null;
+  }
 
   static create(canvas: HTMLCanvasElement, phone: boolean) {
     const gl = canvas.getContext("webgl", {
@@ -31,8 +44,13 @@ export class ClothRenderer {
       preserveDrawingBuffer: true,
     });
     if (!gl) return null;
+    const program = ClothRenderer.prepare(gl, phone);
+    return program && new ClothRenderer(canvas, gl, program, phone);
+  }
 
-    const program = gl.createProgram()!;
+  private static prepare(gl: WebGLRenderingContext, phone: boolean) {
+    const program = gl.createProgram();
+    if (!program) return null;
     const fragment = phone ? SLIDING_CLOTH : BLENDED_CLOTH;
     gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX_SHADER));
     gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragment));
@@ -49,7 +67,7 @@ export class ClothRenderer {
     const position = gl.getAttribLocation(program, "position");
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-    return new ClothRenderer(canvas, gl, program, phone);
+    return program;
   }
 
   draw(
@@ -59,7 +77,7 @@ export class ClothRenderer {
     stir: number,
     swatch: HTMLCanvasElement | null,
   ) {
-    if (now - this.lastDraw < FRAME_INTERVAL) return;
+    if (!this.program || now - this.lastDraw < FRAME_INTERVAL) return;
     this.lastDraw = now;
     const { width, height } = this.resize();
     if (swatch) this.drawSwatch(swatch, width, height, clock, stir);
@@ -141,7 +159,7 @@ export class ClothRenderer {
 
   private location(name: string) {
     if (!this.locations.has(name)) {
-      this.locations.set(name, this.gl.getUniformLocation(this.program, name));
+      this.locations.set(name, this.gl.getUniformLocation(this.program!, name));
     }
     return this.locations.get(name) ?? null;
   }

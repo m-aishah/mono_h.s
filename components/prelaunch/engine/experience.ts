@@ -38,7 +38,13 @@ const SCENE_WIPES: Record<string, number> = {
 const zoneAt = (progress: number): Zone =>
   progress < 0.7 ? "hero" : progress < 13.9 ? "story" : "footer";
 
+const plainClothAt = (progress: number) => {
+  if (progress > 13.2) return "sage";
+  return progress > 3.15 && progress < 6.75 ? "ink" : "ivory";
+};
+
 export class Experience {
+  private readonly canvas: HTMLCanvasElement | null;
   private readonly cloth: ClothRenderer | null;
   private readonly sound: AmbientSound;
   private readonly photos: FilmPhotos;
@@ -68,6 +74,7 @@ export class Experience {
   private stir = 0;
   private opening = 0;
   private zone: Zone = "hero";
+  private plainCloth = "";
   private artHeight = 0;
 
   constructor(
@@ -82,7 +89,7 @@ export class Experience {
 
     const canvas = find<HTMLCanvasElement>("cloth");
     this.cloth = canvas && ClothRenderer.create(canvas, options.phone);
-    if (canvas && !this.cloth) canvas.style.display = "none";
+    this.canvas = canvas;
     this.swatch = find<HTMLCanvasElement>("swatch");
     this.footer = find<HTMLElement>("footer");
     this.labelParts = {
@@ -249,9 +256,18 @@ export class Experience {
     const size = { width: scroller.clientWidth, height: scroller.clientHeight };
     this.scenes.forEach((scene) => scene.update(progress, clock, size));
     this.flight?.update(progress, this.logoOrigin(), size);
+    this.showPlainCloth(!this.cloth?.isWorking);
     const swatch =
       progress < 11.6 && this.filmTime > CLOSING_SHOT_AT ? this.swatch : null;
     this.cloth?.draw(now, progress, clock, this.stir, swatch);
+  }
+
+  private showPlainCloth(show: boolean) {
+    const cloth = show ? plainClothAt(this.progress) : "";
+    if (cloth === this.plainCloth) return;
+    this.plainCloth = cloth;
+    this.scroller.dataset.plainCloth = cloth;
+    if (this.canvas) this.canvas.style.visibility = show ? "hidden" : "";
   }
 
   private label() {
@@ -280,18 +296,30 @@ export class Experience {
   }
 }
 
+/** Older browsers report the size of a zoomed element as if it had no zoom. */
+function measuresZoom() {
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;width:1px;height:100px;zoom:0.5";
+  document.body.append(probe);
+  const { height } = probe.getBoundingClientRect();
+  probe.remove();
+  return height < 100;
+}
+
 function shrinkToFit(elements: HTMLElement[], room: number) {
   const apply = (zoom: number) => {
     const value = zoom < 0.995 ? String(Math.floor(zoom * 1000) / 1000) : "";
     elements.forEach((element) => (element.style.zoom = value));
   };
   apply(1);
+  const includesZoom = measuresZoom();
   let zoom = 1;
   for (let i = 0; i < 4; i++) {
-    const needed = elements.reduce(
+    const measured = elements.reduce(
       (total, element) => total + element.getBoundingClientRect().height,
       0,
     );
+    const needed = includesZoom ? measured : measured * zoom;
     const ratio = room / needed;
     if (ratio >= 0.995) return;
     zoom *= ratio;

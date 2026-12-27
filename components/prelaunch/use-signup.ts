@@ -18,12 +18,15 @@ class ConnectionError extends Error {}
 
 async function fetchPatiently(url: string, options: RequestInit) {
   for (const delay of [...RETRY_DELAYS, null]) {
+    const request = new AbortController();
+    const timer = setTimeout(() => request.abort(), LONGEST_REQUEST);
     try {
-      const signal = AbortSignal.timeout(LONGEST_REQUEST);
-      return await fetch(url, { ...options, signal });
+      return await fetch(url, { ...options, signal: request.signal });
     } catch {
       if (delay === null) break;
       await new Promise((resolve) => setTimeout(resolve, delay));
+    } finally {
+      clearTimeout(timer);
     }
   }
   throw new ConnectionError();
