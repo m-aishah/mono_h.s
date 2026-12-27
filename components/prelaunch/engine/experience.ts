@@ -1,6 +1,7 @@
 import { AmbientSound, type SoundState } from "./ambient-sound";
 import { ClothRenderer } from "./cloth-renderer";
 import { LogoFlight, WipedScene } from "./cloth-wipe";
+import { FilmPhotos } from "./film-photos";
 import { HangingTags } from "./hanging-tags";
 import {
   LABEL_REST_TIME,
@@ -40,6 +41,7 @@ const zoneAt = (progress: number): Zone =>
 export class Experience {
   private readonly cloth: ClothRenderer | null;
   private readonly sound: AmbientSound;
+  private readonly photos: FilmPhotos;
   private readonly scenes: WipedScene[] = [];
   private readonly flight: LogoFlight | null = null;
   private readonly tags: HangingTags | null = null;
@@ -110,6 +112,10 @@ export class Experience {
       () => this.progress >= ZIP_STARTS_AT && this.progress < 1,
       options.onSound,
     );
+    this.photos = new FilmPhotos(
+      [...scroller.querySelectorAll<HTMLImageElement>("[data-photo]")],
+      () => this.sound.loadAmbient(),
+    );
     this.resizeObserver = new ResizeObserver(() => this.fit());
     this.resizeObserver.observe(scroller);
     void document.fonts.ready.then(() => this.fit());
@@ -170,6 +176,7 @@ export class Experience {
     cancelAnimationFrame(this.frameId);
     this.resizeObserver.disconnect();
     this.scroll.dispose();
+    this.photos.dispose();
     this.sound.dispose();
   }
 
@@ -192,7 +199,11 @@ export class Experience {
   };
 
   private playFilm(elapsed: number) {
-    const time = this.scroll.filmTime(this.progress, elapsed);
+    const time = this.scroll.filmTime(
+      this.progress,
+      elapsed,
+      this.photos.playableUntil,
+    );
     if (time === this.filmTime) return;
     this.filmTime = time;
     this.scroller.style.setProperty("--film", `-${(time + 0.02).toFixed(3)}s`);

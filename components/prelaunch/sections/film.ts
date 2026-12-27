@@ -94,9 +94,10 @@ let elapsed = 0;
 const chapters = CHAPTERS.map(({ word, shots }) => {
   const from = share(elapsed);
   const timedShots = shots.map((shot) => {
+    const startsAt = elapsed;
     const start = share(elapsed);
     elapsed += shot.seconds;
-    return { ...shot, start, end: share(elapsed) };
+    return { ...shot, startsAt, start, end: share(elapsed) };
   });
   return { word, from, until: share(elapsed), shots: timedShots };
 });

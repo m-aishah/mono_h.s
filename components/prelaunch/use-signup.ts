@@ -8,10 +8,29 @@ type Step = "email" | "place" | "done";
 const MESSAGES = {
   invalidEmail: "Add your email so we can reach you.",
   failed: "That didn’t go through. Please try again.",
+  offline: "Your internet dropped. Tap again when it’s back.",
 };
 
+const LONGEST_REQUEST = 30_000;
+const RETRY_DELAYS = [1000, 3000];
+
+class ConnectionError extends Error {}
+
+async function fetchPatiently(url: string, options: RequestInit) {
+  for (const delay of [...RETRY_DELAYS, null]) {
+    try {
+      const signal = AbortSignal.timeout(LONGEST_REQUEST);
+      return await fetch(url, { ...options, signal });
+    } catch {
+      if (delay === null) break;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+  throw new ConnectionError();
+}
+
 async function send(method: "POST" | "PATCH", body: object) {
-  const response = await fetch("/api/waitlist", {
+  const response = await fetchPatiently("/api/waitlist", {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -35,8 +54,9 @@ export function useSignup() {
     setError("");
     try {
       await task();
-    } catch {
-      setError(MESSAGES.failed);
+    } catch (error) {
+      const lostConnection = error instanceof ConnectionError;
+      setError(lostConnection ? MESSAGES.offline : MESSAGES.failed);
     } finally {
       setPending(false);
     }

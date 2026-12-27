@@ -26,6 +26,18 @@
   flex: 1 0 auto;
 }
 
+.action {
+  display: grid;
+}
+
+.action > span {
+  grid-area: 1 / 1;
+}
+
+.action > [aria-hidden="true"] {
+  visibility: hidden;
+}
+
 .input {
   position: relative;
   flex: 1 1 230px;

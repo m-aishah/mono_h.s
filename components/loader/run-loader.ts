@@ -6,7 +6,15 @@ export type LoaderOptions = {
 /** Runs inline before the page's own scripts load, so it must not use anything from outside its body. */
 export function runLoader({ readyEvent, assets }: LoaderOptions) {
   const PATIENCE = 800;
-  const LONGEST_WAIT = 12_000;
+  const LONGEST_WAIT_FOR_PICTURES = 12_000;
+  const LONGEST_WAIT = 40_000;
+  const START_UP_TIME = 5000;
+  const LONGEST_DOWNLOAD = 30_000;
+  const RETRY = 1500;
+  const MOST_REPAIRS = 3;
+  const REPAIRS = "mono:repairs";
+  const PAGE_FILES =
+    'script[src^="/_next/"]:not([nomodule]), link[rel="stylesheet"]';
   const LAST_STITCH_PAUSE = 300;
   const SLIDE = 1700;
 
@@ -19,15 +27,80 @@ export function runLoader({ readyEvent, assets }: LoaderOptions) {
   let sewn = 0;
   let last = performance.now();
   let ready = false;
+  let repairing = false;
+
+  const pageFiles = () =>
+    [
+      ...document.querySelectorAll<HTMLScriptElement | HTMLLinkElement>(
+        PAGE_FILES,
+      ),
+    ].map((file) => ("src" in file ? file.src : file.href));
+
+  const countRepair = () => {
+    try {
+      const count = Number(sessionStorage.getItem(REPAIRS)) + 1;
+      sessionStorage.setItem(REPAIRS, String(count));
+      return count <= MOST_REPAIRS;
+    } catch {
+      return false;
+    }
+  };
+
+  const download = async (url: string) => {
+    while (true) {
+      try {
+        const response = await fetch(url, {
+          signal: AbortSignal.timeout(LONGEST_DOWNLOAD),
+        });
+        await response.arrayBuffer();
+        return;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, RETRY));
+      }
+    }
+  };
+
+  /** A lost file never comes back by itself, so fetch it again and start the page over with everything in place. */
+  const repair = async () => {
+    if (repairing || !countRepair()) return;
+    repairing = true;
+    await Promise.all(pageFiles().map(download));
+    location.reload();
+  };
+
+  const isLost = (link: HTMLLinkElement) => {
+    try {
+      return !link.sheet?.cssRules.length;
+    } catch {
+      return true;
+    }
+  };
+
+  const watchForLostFiles = () => {
+    window.addEventListener(
+      "error",
+      ({ target }) => {
+        if (target instanceof Element && target.matches(PAGE_FILES)) {
+          void repair();
+        }
+      },
+      true,
+    );
+    window.addEventListener("load", () =>
+      setTimeout(() => !ready && repair(), START_UP_TIME),
+    );
+    const styles = document.querySelectorAll<HTMLLinkElement>(
+      'link[rel="stylesheet"]',
+    );
+    if ([...styles].some(isLost)) {
+      void repair();
+      if (repairing) document.body.style.visibility = "hidden";
+    }
+  };
 
   const loadedShare = () => {
-    const scripts = [
-      ...document.querySelectorAll<HTMLScriptElement>(
-        'script[src^="/_next/"]:not([nomodule])',
-      ),
-    ].map((script) => script.src);
     const urls = [
-      ...scripts,
+      ...pageFiles(),
       ...assets.map((asset) => new URL(asset, location.href).href),
     ];
     const loaded = urls.filter(
@@ -59,7 +132,9 @@ export function runLoader({ readyEvent, assets }: LoaderOptions) {
     const elapsed = Math.min(0.1, (now - last) / 1000);
     last = now;
     const share = loadedShare();
-    const done = (ready && share === 1) || now > LONGEST_WAIT;
+    const isReady = ready && (share === 1 || now > LONGEST_WAIT_FOR_PICTURES);
+    if (!ready && now > LONGEST_WAIT) void repair();
+    const done = !repairing && (isReady || now > LONGEST_WAIT);
 
     if (root.dataset.loader === "waiting") {
       if (done) return finish("skip", 300);
@@ -82,7 +157,16 @@ export function runLoader({ readyEvent, assets }: LoaderOptions) {
     requestAnimationFrame(frame);
   };
 
-  window.addEventListener(readyEvent, () => (ready = true), { once: true });
+  const handleReady = () => {
+    ready = true;
+    if (repairing) return;
+    try {
+      sessionStorage.removeItem(REPAIRS);
+    } catch {}
+  };
+
+  window.addEventListener(readyEvent, handleReady, { once: true });
+  watchForLostFiles();
   root.dataset.loader = "waiting";
   sew();
   requestAnimationFrame(frame);

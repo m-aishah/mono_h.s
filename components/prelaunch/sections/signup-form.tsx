@@ -11,6 +11,7 @@ type FieldProps = {
   label: string;
   icon: IconName;
   action: string;
+  pendingAction: string;
   pending: boolean;
   onSubmit: () => void;
   children: (id: string) => ReactNode;
@@ -21,6 +22,7 @@ function Field({
   label,
   icon,
   action,
+  pendingAction,
   pending,
   onSubmit,
   children,
@@ -41,7 +43,10 @@ function Field({
           {children(id)}
         </div>
         <button type="submit" className="button" aria-disabled={pending}>
-          {action}
+          <span className={styles.action}>
+            <span aria-hidden={pending}>{action}</span>
+            <span aria-hidden={!pending}>{pendingAction}</span>
+          </span>
         </button>
       </div>
       {footer}
@@ -120,6 +125,7 @@ export function SignupForm({ signup, phone }: SignupFormProps) {
           label="Your city and country"
           icon="pin"
           action="Save"
+          pendingAction="Saving"
           pending={signup.pending}
           onSubmit={signup.savePlace}
           footer={error}
@@ -144,6 +150,7 @@ export function SignupForm({ signup, phone }: SignupFormProps) {
       label="Your email"
       icon="message"
       action="Join the list"
+      pendingAction="Joining"
       pending={signup.pending}
       onSubmit={signup.join}
       footer={

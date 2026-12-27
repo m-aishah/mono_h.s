@@ -8,12 +8,12 @@ function Film() {
   return (
     <div className={styles.frame}>
       <div className={styles.film}>
-        {SHOTS.map(({ src, alt, origin }, i) => (
+        {SHOTS.map(({ src, alt, origin, startsAt }, i) => (
           <div key={src} style={{ animation: scrubbed(`shot-${i}`) }}>
             <img
-              src={src}
+              data-photo={src}
+              data-starts-at={startsAt}
               alt={alt}
-              loading="lazy"
               decoding="async"
               style={{
                 animation: scrubbed(`zoom-${i}`),

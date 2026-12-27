@@ -31,12 +31,14 @@ export class AmbientSound {
         ]
       : [];
     this.zip = createPlayer(sources.zip, "auto");
-    if (document.readyState === "complete") this.loadAmbient();
-    else window.addEventListener("load", this.loadAmbient, { once: true });
     for (const name of UNLOCK_EVENTS) {
       window.addEventListener(name, this.unlock);
     }
     document.addEventListener("visibilitychange", this.handleVisibility);
+  }
+
+  loadAmbient() {
+    this.ambient.forEach((player) => (player.preload = "auto"));
   }
 
   toggle() {
@@ -72,15 +74,10 @@ export class AmbientSound {
   }
 
   dispose() {
-    window.removeEventListener("load", this.loadAmbient);
     this.stopListening();
     document.removeEventListener("visibilitychange", this.handleVisibility);
     this.pauseAll();
   }
-
-  private readonly loadAmbient = () => {
-    this.ambient.forEach((player) => (player.preload = "auto"));
-  };
 
   private readonly unlock = async () => {
     if (this.unlocking) return;

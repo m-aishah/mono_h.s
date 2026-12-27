@@ -2,6 +2,7 @@
 
 import {
   type CSSProperties,
+  memo,
   useEffect,
   useRef,
   useState,
@@ -40,6 +41,17 @@ function useIsPhone() {
     () => null,
   );
 }
+
+const Story = memo(function Story({ phone }: { phone: boolean }) {
+  return (
+    <>
+      {phone ? <MeaningPhone /> : <MeaningWeb />}
+      <Feelings phone={phone} />
+      <Look phone={phone} />
+      {phone ? <PromisesPhone /> : <PromisesWeb />}
+    </>
+  );
+});
 
 type StageProps = {
   phone: boolean;
@@ -99,10 +111,7 @@ function Stage({ phone, live, renderedAt, signup }: StageProps) {
           ))}
         <div className={styles.stage}>
           <canvas data-cloth aria-hidden="true" className={styles.cloth} />
-          {phone ? <MeaningPhone /> : <MeaningWeb />}
-          <Feelings phone={phone} />
-          <Look phone={phone} />
-          {phone ? <PromisesPhone /> : <PromisesWeb />}
+          <Story phone={phone} />
           <div
             className={styles.hero}
             style={{ pointerEvents: zone === "hero" ? "auto" : "none" }}

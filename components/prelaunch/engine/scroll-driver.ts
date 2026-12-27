@@ -3,10 +3,11 @@ import { Stepper } from "./stepper";
 import { TIMELINE_END, clamp01 } from "./timeline";
 
 const FILM_SECONDS = 21.15;
+const CUT_MARGIN = 0.05;
 
 export interface ScrollDriver {
   advance(progress: number, elapsed: number): number;
-  filmTime(progress: number, elapsed: number): number;
+  filmTime(progress: number, elapsed: number, playableUntil: number): number;
   goToStart(): void;
   goToEnd(): void;
   dispose(): void;
@@ -63,12 +64,11 @@ export class GuidedScroll implements ScrollDriver {
     return stepTowards(progress, target, elapsed, this.reducedMotion);
   }
 
-  filmTime(progress: number, elapsed: number) {
+  filmTime(progress: number, elapsed: number, playableUntil: number) {
     const { from, until, speed } = GuidedScroll.film;
     const playing = progress > from && progress < until;
-    this.time = playing
-      ? Math.min(FILM_SECONDS, this.time + elapsed * speed)
-      : 0;
+    const end = Math.min(FILM_SECONDS, Math.max(0, playableUntil - CUT_MARGIN));
+    this.time = playing ? Math.min(end, this.time + elapsed * speed) : 0;
     return this.time;
   }
 
