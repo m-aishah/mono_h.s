@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Privacy",
   description:
     "What happens to your details when you join the MONO list, in plain words.",
+  alternates: { canonical: "/privacy" },
 };
 
 const ANSWERS = [
