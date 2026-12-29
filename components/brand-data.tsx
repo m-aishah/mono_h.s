@@ -11,6 +11,17 @@ const BRAND = {
       publisher: { "@id": `${SITE.url}/#brand` },
     },
     {
+      "@type": "WebPage",
+      url: `${SITE.url}/`,
+      name: SITE.name,
+      primaryImageOfPage: {
+        "@type": "ImageObject",
+        url: `${SITE.url}/mono-label.jpg`,
+        width: 1200,
+        height: 1200,
+      },
+    },
+    {
       "@type": "Organization",
       "@id": `${SITE.url}/#brand`,
       name: SITE.name,

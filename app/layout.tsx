@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     template: `%s, ${SITE.name}`,
   },
   description: SITE.description,
+  robots: { "max-image-preview": "large" },
   openGraph: {
     type: "website",
     siteName: SITE.name,
